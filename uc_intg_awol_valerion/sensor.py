@@ -7,9 +7,10 @@ Sensor Entity.
 """
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Callable
+from typing import Any
 
 from ucapi import EntityTypes, Sensor
 from ucapi.sensor import Attributes as SensorAttr
@@ -150,7 +151,7 @@ SENSOR_CONFIGS: dict[SensorType, SensorConfig] = {
 }
 
 
-class AwolValerionSensor(Sensor, Entity):  # pylint: disable=too-few-public-methods
+class AwolValerionSensor(Sensor, Entity):
     """Sensor for the AWOL Valerion projectors."""
 
     def __init__(self, device: AwolValerionDevice, sensor_type: SensorType):

@@ -88,7 +88,7 @@ class AwolValerionSetupFlow(BaseSetupFlow[AwolValerionConfig]):
         """
         return _MANUAL_INPUT_SCHEMA
 
-    async def query_device(  # pylint: disable=too-many-return-statements
+    async def query_device(
         self, input_values: dict[str, Any]
     ) -> AwolValerionConfig | SetupError | RequestUserInput:
         """
@@ -150,7 +150,7 @@ class AwolValerionSetupFlow(BaseSetupFlow[AwolValerionConfig]):
             _LOG.error("Connection timeout to %s: %s", address, ex)
             return SetupError(IntegrationSetupError.TIMEOUT)
 
-        except Exception as ex:  # pylint: disable=broad-exception-caught
+        except Exception as ex:
             _LOG.error("Failed to connect to %s: %s", address, ex)
             _LOG.info("Please verify the device address and try again")
             return SetupError(IntegrationSetupError.CONNECTION_REFUSED)

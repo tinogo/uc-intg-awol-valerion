@@ -152,7 +152,7 @@ class PJLinkStatus:
         }
     )
     picture_mode: str | None = None
-    picture_mode_list: list[str] = field(default_factory=lambda: [])
+    picture_mode_list: list[str] = field(default_factory=list)
     signal_info: SignalInfo | None = None
     temperature: str | None = None
 
@@ -397,7 +397,7 @@ class PJLinkClient:
                     (self._password + seed).encode("utf-8")
                 ).hexdigest()
 
-                writer.write(f"{digest}\r".encode("utf-8"))
+                writer.write(f"{digest}\r".encode())
                 await writer.drain()
                 raw = await asyncio.wait_for(reader.read(256), timeout=_TIMEOUT)
                 response = raw.decode("utf-8", errors="replace").strip()
@@ -411,7 +411,7 @@ class PJLinkClient:
             writer.close()
             try:
                 await writer.wait_closed()
-            except Exception:  # pylint: disable=broad-exception-caught
+            except Exception:
                 pass
             raise
 
@@ -420,13 +420,13 @@ class PJLinkClient:
         session.writer.close()
         try:
             await session.writer.wait_closed()
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:
             pass
 
     async def _send_on_session(self, session: _Session, command: str) -> str:
         """Send one command over an already-open PJLink session."""
         _LOG.debug("[%s] Sending: %s", self._host, command)
-        session.writer.write(f"{command}\r".encode("utf-8"))
+        session.writer.write(f"{command}\r".encode())
         await session.writer.drain()
         raw = await asyncio.wait_for(session.reader.read(256), timeout=_TIMEOUT)
         response = raw.decode("utf-8", errors="replace").strip()
@@ -479,7 +479,7 @@ class PJLinkClient:
                 session = await self._open_session()
             except PJLinkAuthError:
                 raise
-            except (OSError, asyncio.TimeoutError, PJLinkError) as err:
+            except (TimeoutError, OSError, PJLinkError) as err:
                 _LOG.debug("[%s] PJLink unreachable: %s", self._host, err)
                 return status
 
@@ -554,7 +554,7 @@ class PJLinkClient:
                     )
             except PJLinkAuthError:
                 raise
-            except OSError, asyncio.TimeoutError, PJLinkError:
+            except TimeoutError, OSError, PJLinkError:
                 pass
             finally:
                 await self._close_session(session)
