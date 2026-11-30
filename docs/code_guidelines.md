@@ -1,11 +1,10 @@
 # Code Style
 
-- Code line length: 120
 - Use double quotes as default (don't mix and match for simple quoting).
 
 ## Tooling
 
-The repository uses `ruff` to lint and format the code. `ruff` gets installed automatically via:
+The repository uses Ruff to lint and format the code. Ruff gets installed automatically via:
 
 ```shell
 uv sync --locked

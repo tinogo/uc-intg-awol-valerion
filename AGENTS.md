@@ -8,22 +8,18 @@ This project requires Python 3.14+ and UV (see `pyproject.toml`). Install the de
 uv sync --locked
 ```
 
-Run the same checks as the Python CI workflow:
+Run the same checks as the Python CI workflow (Ruff handles linting, import sorting, and formatting):
 
 ```bash
-uv run -m pylint uc_intg_awol_valerion
-uv run -m flake8 uc_intg_awol_valerion --count --show-source --statistics
-uv run -m isort uc_intg_awol_valerion/. --check --verbose
-uv format --check
+uv run ruff check
+uv run ruff format --check
 ```
 
-For a focused check of one module, pass its path to each applicable tool, for example:
+To apply fixes and formatting, use `uv run ruff check --fix` and `uv run ruff format`. For a focused check of one module, pass its path, for example:
 
 ```bash
-uv run -m pylint uc_intg_awol_valerion/device.py
-uv run -m flake8 uc_intg_awol_valerion/device.py
-uv run -m isort uc_intg_awol_valerion/device.py --check --verbose
-uv format --check uc_intg_awol_valerion/device.py
+uv run ruff check uc_intg_awol_valerion/device.py
+uv run ruff format --check uc_intg_awol_valerion/device.py
 ```
 
 There is no automated test suite or single-test runner in the repository. To run the integration locally after `uv sync`, use `uv run python -m uc_intg_awol_valerion`; runtime settings are documented in `README.md`.
@@ -41,5 +37,5 @@ There is no automated test suite or single-test runner in the repository. To run
 - Selects and sensors are factory-created from `SelectType`/`SensorType` enums and configuration maps in their respective modules. Add a type to both its enum and config map; the driver instantiates every enum member.
 - The remote and media player dispatch simple commands through `simple_commands.py`. When adding a supported simple action, keep the command enum, map, device method, and entity handler consistent.
 - Device commands should refresh/publish state through the existing device flow after a successful change. Polling is serialized by the device connection lock; PJLink requests are also serialized by the client.
-- Preserve the project’s configured style: 120-character lines, double-quoted strings, and import ordering checked by isort. Manage dependencies with UV; declare them in `pyproject.toml` and keep `uv.lock` current.
+- Preserve the project’s Ruff-enforced style (configured under `[tool.ruff]` in `pyproject.toml`): double-quoted strings, Ruff's line length, and import ordering checked by Ruff's isort rules. Manage dependencies with UV; declare them in `pyproject.toml` and keep `uv.lock` current.
 - The setup UI has English and German translations; update both when changing user-facing setup text.
