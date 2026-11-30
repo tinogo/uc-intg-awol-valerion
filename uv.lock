@@ -794,9 +794,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "pyee", specifier = ">=9.0" },
-    { name = "ucapi", specifier = ">=0.5.2" },
-    { name = "ucapi-framework", specifier = ">=1.9.0" },
+    { name = "pyee", specifier = "~=16.1" },
+    { name = "ucapi", specifier = "~=0.7" },
+    { name = "ucapi-framework", specifier = "~=1.9" },
 ]
 
 [package.metadata.requires-dev]

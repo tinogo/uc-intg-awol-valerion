@@ -15,9 +15,9 @@ urls.Repository = "https://github.com/tinogo/uc-intg-awol-valerion"
 
 dependencies = [
     # Core dependencies
-    "ucapi>=0.5.2",
-    "ucapi-framework>=1.9.0",
-    "pyee>=9.0",
+    "ucapi~=0.7",
+    "ucapi-framework~=1.9",
+    "pyee~=16.1",
 ]
 
 [dependency-groups]
@@ -31,4 +31,4 @@ dev = [
 ]
 
 [tool.uv]
-required-version = ">=0.12.7"
+required-version = "~=0.13"
