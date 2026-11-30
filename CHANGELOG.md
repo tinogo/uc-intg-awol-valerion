@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.5](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.4...v1.4.5) (2026-11-30)
+
+
+### Miscellaneous
+
+* **deps:** Switch to Ruff ([#78](https://github.com/tinogo/uc-intg-awol-valerion/issues/78)) ([c786e9d](https://github.com/tinogo/uc-intg-awol-valerion/commit/c786e9de92c01353cfab7839ab809769463502bf))
+* remove an unused file ([9a36f55](https://github.com/tinogo/uc-intg-awol-valerion/commit/9a36f55d8aef36866be339c6fa0ee5ed1d2b9dc7))
+
 ## [1.4.4](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.3...v1.4.4) (2026-11-30)
 
 
