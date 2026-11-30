@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.4](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.3...v1.4.4) (2026-11-30)
+
+
+### Miscellaneous
+
+* **deps:** bump astral-sh/setup-uv from 10.3.3 to 10.4.0 in the github-actions group ([#75](https://github.com/tinogo/uc-intg-awol-valerion/issues/75)) ([30ab212](https://github.com/tinogo/uc-intg-awol-valerion/commit/30ab212c2ce932632ab68022f815f1a387eadb1b))
+* **deps:** use uv sync --locked resp. --frozen ([fd0fd10](https://github.com/tinogo/uc-intg-awol-valerion/commit/fd0fd1056e5ef550fa64aaa5f52365a5222f8c00))
+* reduce the bundle size ([82d3ac2](https://github.com/tinogo/uc-intg-awol-valerion/commit/82d3ac2d636ac72b48d0bb0f6f252cb1f9811aa7))
+
 ## [1.4.3](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.2...v1.4.3) (2026-11-19)
 
 
