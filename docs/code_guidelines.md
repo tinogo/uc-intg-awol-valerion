@@ -20,9 +20,7 @@ The following tests are run as GitHub Action for each push on the main branch an
 They can also be run anytime on a local developer machine:
 
 ```shell
-uv run -m pylint uc_intg_awol_valerion
-uv run -m flake8 uc_intg_awol_valerion --count --show-source --statistics
-uv run -m isort uc_intg_awol_valerion/. --check --verbose
+uv run ruff check
 ```
 
 Linting integration in PyCharm/IntelliJ IDEA:
@@ -32,10 +30,4 @@ Linting integration in PyCharm/IntelliJ IDEA:
 ### Format Code
 ```shell
 uv format
-```
-
-### Sort Imports
-
-```shell
-ux rn -m isort uc_intg_awol_valerion/. --verbose
 ```
