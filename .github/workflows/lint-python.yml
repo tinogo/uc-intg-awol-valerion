@@ -20,7 +20,7 @@ jobs:
       - name: Install the dependencies
         run: uv sync --locked
 
-      - name: Run Pylint
+      - name: Run Ruff
         run: uv run ruff check
 
       - name: Check code format
