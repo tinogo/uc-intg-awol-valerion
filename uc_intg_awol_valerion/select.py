@@ -7,9 +7,10 @@ Select Entity.
 """
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Callable, Literal
+from typing import Any, Literal
 
 from ucapi import EntityTypes, Select, StatusCodes
 from ucapi.select import Attributes as SelectAttr
@@ -107,7 +108,7 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
         label="Laser Luminance",
         command_template=AwolValerionCommands.SET_LASER_LUMINANCE,
         get_current_option=lambda device: device.status.laser_luminance,
-        get_options=lambda _device: [str(value) for value in range(0, 11)],
+        get_options=lambda _device: [str(value) for value in range(11)],
         map_option_to_device_value=lambda _device, option: option,
     ),
     SelectType.PICTURE_MODE: SelectConfig(
@@ -192,7 +193,7 @@ class AwolValerionSelect(Select, Entity):
             SelectAttr.OPTIONS: self._select_config.get_options(self._device),
         }
 
-    async def _handle_select_command(  # pylint: disable=too-many-branches
+    async def _handle_select_command(
         self,
         cmd_id: str,
         params: dict[str, Any] | None,

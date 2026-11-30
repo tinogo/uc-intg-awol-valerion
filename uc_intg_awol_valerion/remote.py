@@ -73,7 +73,7 @@ class AwolValerionRemote(Remote, Entity):
 
         self.subscribe_to_device(device)
 
-    async def handle_command(  # pylint: disable=too-many-branches
+    async def handle_command(
         self,
         entity: Remote,
         cmd_id: str,
@@ -142,7 +142,7 @@ class AwolValerionRemote(Remote, Entity):
 
             return StatusCodes.OK
 
-        except Exception as ex:  # pylint: disable=broad-exception-caught
+        except Exception as ex:
             _LOG.error("Error executing command %s: %s", cmd_id, ex)
             return StatusCodes.BAD_REQUEST
 

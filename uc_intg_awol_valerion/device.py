@@ -110,7 +110,7 @@ class AwolValerionDevice(PollingDevice):
             self._identity_loaded = True
         except PJLinkAuthError:
             _LOG.error("[%s] Authentication failed!", self.log_id)
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             _LOG.info("[%s] Identity not available yet: %s", self.log_id, err)
 
     async def _refresh(self) -> None:
@@ -119,7 +119,7 @@ class AwolValerionDevice(PollingDevice):
         except PJLinkAuthError:
             _LOG.error("[%s] Authentication failed!", self.log_id)
             new_status = PJLinkStatus()
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             _LOG.debug("[%s] Poll failed: %s", self.log_id, err)
             new_status = PJLinkStatus()
 
@@ -144,7 +144,7 @@ class AwolValerionDevice(PollingDevice):
             await self._client.power_on()
             await self.poll_device()
             return True
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             _LOG.info("[%s] power-on failed: %s", self.log_id, err)
         return False
 
@@ -157,7 +157,7 @@ class AwolValerionDevice(PollingDevice):
             await self._client.power_off()
             await self.poll_device()
             return True
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             _LOG.info("[%s] power-off failed: %s", self.log_id, err)
         return False
 
@@ -174,11 +174,10 @@ class AwolValerionDevice(PollingDevice):
             return False
 
         try:
-            if await self._client.select_input(source):
-                await self.poll_device()
-                return True
-            return False
-        except Exception as err:  # pylint: disable=broad-exception-caught
+            await self._client.select_input(source)
+            await self.poll_device()
+            return True
+        except Exception as err:
             _LOG.error("[%s] Source select failed: %s", self.log_id, err)
             return False
 
@@ -196,7 +195,7 @@ class AwolValerionDevice(PollingDevice):
             await self._client.set_mute(muted)
             await self.poll_device()
             return True
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             _LOG.error("[%s] AV-mute failed: %s", self.log_id, err)
             return False
 
@@ -262,6 +261,6 @@ class AwolValerionDevice(PollingDevice):
             await self._client.send_raw(command)
             await self.poll_device()
             return True
-        except Exception as err:  # pylint: disable=broad-exception-caught
+        except Exception as err:
             _LOG.error("[%s] Raw command '%s' failed: %s", self.log_id, command, err)
             return False
