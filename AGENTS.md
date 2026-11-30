@@ -5,7 +5,7 @@
 This project requires Python 3.14+ and UV (see `pyproject.toml`). Install the development dependencies with:
 
 ```bash
-uv sync
+uv sync --locked
 ```
 
 Run the same checks as the Python CI workflow:
