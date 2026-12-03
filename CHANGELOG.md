@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.6](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.5...v1.4.6) (2026-12-03)
+
+
+### Bug Fixes
+
+* **ci:** switch the "Lint PR title"-workflow to use "pull_request" ([e368082](https://github.com/tinogo/uc-intg-awol-valerion/commit/e368082dc54fe0c0bbd6deeb001de9c9308de7e6))
+
+
+### Miscellaneous
+
+* **ci-cd:** Check the glibc version in the CI-Pipeline ([314c25d](https://github.com/tinogo/uc-intg-awol-valerion/commit/314c25d435e3ceb8464a3f1c85590cb23df81853))
+* **deps:** Update the 3rd-party-dependencies ([8cab653](https://github.com/tinogo/uc-intg-awol-valerion/commit/8cab65348771d660e3978a910ac915fb6c846569))
+
 ## [1.4.5](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.4...v1.4.5) (2026-11-30)
 
 
