@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.7](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.6...v1.4.7) (2026-12-03)
+
+
+### Bug Fixes
+
+* **ci-cd:** fix the release workflow ([73a1166](https://github.com/tinogo/uc-intg-awol-valerion/commit/73a1166d2dbf4b243073afa5e156009cfb2eb548))
+
 ## [1.4.6](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.5...v1.4.6) (2026-12-03)
 
 
