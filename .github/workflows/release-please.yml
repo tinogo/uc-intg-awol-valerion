@@ -34,26 +34,12 @@ jobs:
         if: ${{ steps.release.outputs.release_created }}
         uses: actions/checkout@v7
 
-      - name: Install Python
-        if: ${{ steps.release.outputs.release_created }}
-        uses: actions/setup-python@v7
-
-      - name: Install UV
-        if: ${{ steps.release.outputs.release_created }}
-        uses: astral-sh/setup-uv@v10.4.0
-
-      - name: Install the dependencies
-        if: ${{ steps.release.outputs.release_created }}
-        run: uv sync --locked
-
-      - name: Get version and id
-        if: ${{ steps.release.outputs.release_created }}
-        run: |
-          echo "DRIVER_ID=$(jq .driver_id -r driver.json)" >> $GITHUB_ENV
-
       - name: Build
+        id: build
         if: ${{ steps.release.outputs.release_created }}
-        run: uv run pyinstaller --clean --onedir --strip --name intg-${{ env.DRIVER_ID }} --collect-all zeroconf uc_intg_${{ env.INTG_NAME }}/__main__.py
+        uses: ./.github/actions/build-driver
+        with:
+          intg-name: ${{ env.INTG_NAME }}
 
       - name: Prepare artifacts
         if: ${{ steps.release.outputs.release_created }}
