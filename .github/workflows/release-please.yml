@@ -46,10 +46,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p artifacts/bin
-          mv dist/intg-${{ env.DRIVER_ID }}/* artifacts/bin
-          mv artifacts/bin/intg-${{ env.DRIVER_ID }} artifacts/bin/driver
+          mv ${{ steps.build.outputs.dist-path }}/* artifacts/bin
+          mv artifacts/bin/intg-${{ steps.build.outputs.driver-id }} artifacts/bin/driver
           cp driver.json artifacts/
-          echo "ARTIFACT_NAME=uc-intg-${{ env.DRIVER_ID }}-${{ steps.release.outputs.tag_name }}-aarch64" >> $GITHUB_ENV
+          echo "ARTIFACT_NAME=uc-intg-${{ steps.build.outputs.driver-id }}-${{ steps.release.outputs.tag_name }}-aarch64" >> $GITHUB_ENV
 
       - name: Create upload artifact archive
         if: ${{ steps.release.outputs.release_created }}
