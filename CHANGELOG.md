@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.7...v1.5.0) (2026-12-04)
+
+
+### Features
+
+* Update some texts in the driver.json ([70e2433](https://github.com/tinogo/uc-intg-awol-valerion/commit/70e24331c672959d492f9141b4a4f0799d5707c5))
+
+
+### Miscellaneous
+
+* **ci-cd:** use the ubuntu-24.04-arm runner image for all things Python ([#82](https://github.com/tinogo/uc-intg-awol-valerion/issues/82)) ([8347ad4](https://github.com/tinogo/uc-intg-awol-valerion/commit/8347ad47e9d952090cb4cfe1829b3c0cf0bf82b0))
+
 ## [1.4.7](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.6...v1.4.7) (2026-12-03)
 
 
