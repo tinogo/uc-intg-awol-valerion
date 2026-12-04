@@ -3,12 +3,12 @@
   "version": "1.4.7",
   "min_core_api": "0.20.0",
   "name": {
-    "en": "AWOL Valerion"
+    "en": "AWOL Link"
   },
   "icon": "uc:projector",
   "description": {
-    "en": "Control your AWOL Valerion projector.",
-    "de": "Steuere deinen AWOL Valerion Projektor."
+    "en": "Control your AWOL Link supporting projector.",
+    "de": "Steuere deinen AWOL Link unterstützenden Projektor."
   },
   "developer": {
     "name": "Tino Goratsch",
@@ -31,8 +31,8 @@
         "field": {
           "label": {
             "value": {
-              "en": "This integration allows you to control your AWOL Valerion projector from your Unfolded Circle Remote.",
-              "de": "Diese Integration erlaubt die Steuerung deines AWOL Valerion Projektors mit deiner Unfolded Circle Remote."
+              "en": "This integration allows you to control your AWOL Link supporting projector from your Unfolded Circle Remote.",
+              "de": "Diese Integration erlaubt die Steuerung deines AWOL Link unterstützenden Projektors mit deiner Unfolded Circle Remote."
             }
           }
         }
