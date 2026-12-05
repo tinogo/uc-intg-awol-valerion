@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.5.0...v1.6.0) (2026-12-05)
+
+
+### Features
+
+* **ci-cd:** make build reproducible ([320763f](https://github.com/tinogo/uc-intg-awol-valerion/commit/320763f2e9bf162eafb8eed9042d89e0d47208f3))
+
 ## [1.5.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.4.7...v1.5.0) (2026-12-04)
 
 
