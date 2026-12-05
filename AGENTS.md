@@ -24,6 +24,8 @@ uv run ruff format --check uc_intg_awol_valerion/device.py
 
 There is no automated test suite or single-test runner in the repository. To run the integration locally after `uv sync`, use `uv run python -m uc_intg_awol_valerion`; runtime settings are documented in `README.md`.
 
+Build the PyInstaller driver bundle like CI with `docker build --platform linux/arm64 --target driver --output dist .`. All Dockerfile stages share the `debian:bookworm-slim` base, whose glibc must stay compatible with the Remote firmware (glibc 2.38).
+
 ## Architecture
 
 `uc_intg_awol_valerion/__init__.py` assembles a `BaseIntegrationDriver` with the device class, entity classes, configuration manager, and setup flow. Each configured projector becomes an `AwolValerionDevice` (`device.py`), which owns the current `PJLinkStatus` and `PJLinkIdentity`, polls every five seconds, and publishes updates to its subscribed entities.
