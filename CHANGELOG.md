@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.1](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.0...v1.6.1) (2026-12-12)
+
+
+### Miscellaneous
+
+* **deps:** update the 3rd party dependencies ([255abee](https://github.com/tinogo/uc-intg-awol-valerion/commit/255abeeb9d581b4ddae77b339f77417e982e1a3b))
+* make use of ucapi-framework's &gt;= 1.12.5 features ([98adeb4](https://github.com/tinogo/uc-intg-awol-valerion/commit/98adeb4340602cded4c7eeda5cc960ccff713c58))
+
 ## [1.6.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.5.0...v1.6.0) (2026-12-05)
 
 
