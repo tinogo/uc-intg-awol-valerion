@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.2](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.1...v1.6.2) (2026-12-12)
+
+
+### Miscellaneous
+
+* **ci-cd:** remove the seemingly unnecessary `--collect-all zeroconf`-option from the PyInstaller command ([3ea473a](https://github.com/tinogo/uc-intg-awol-valerion/commit/3ea473a72241cda2f59f049138c93d8297417c21))
+
 ## [1.6.1](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.0...v1.6.1) (2026-12-12)
 
 
