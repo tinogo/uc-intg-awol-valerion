@@ -21,11 +21,10 @@ from ucapi_framework import Entity, create_entity_id
 from uc_intg_awol_valerion.const import (
     AwolValerionCommands,
     AwolValerionStates,
-    Loggers,
 )
 from uc_intg_awol_valerion.device import AwolValerionDevice
 
-_LOG = logging.getLogger(Loggers.SELECT)
+_LOG = logging.getLogger(__name__)
 
 _SELECT_STATE_MAPPING = {
     AwolValerionStates.ON: States.ON,

@@ -18,7 +18,6 @@ from ucapi_framework import PollingDevice
 from uc_intg_awol_valerion import const
 from uc_intg_awol_valerion.const import (
     AwolValerionStates,
-    Loggers,
 )
 from uc_intg_awol_valerion.pjlink import (
     PJLinkAuthError,
@@ -27,7 +26,7 @@ from uc_intg_awol_valerion.pjlink import (
     PJLinkStatus,
 )
 
-_LOG = logging.getLogger(Loggers.DEVICE)
+_LOG = logging.getLogger(__name__)
 
 MIN_VOLUME = 0
 MAX_VOLUME = 100

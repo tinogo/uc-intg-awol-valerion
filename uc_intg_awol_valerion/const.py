@@ -9,19 +9,6 @@ This module contains constants used throughout the integration.
 from enum import StrEnum
 
 
-class Loggers(StrEnum):
-    """Defines the various logger types."""
-
-    DRIVER = "driver"
-    MEDIA_PLAYER = "media_player"
-    REMOTE = "remote"
-    DEVICE = "device"
-    PJLINK = "pjlink"
-    SELECT = "select"
-    SENSOR = "sensor"
-    SETUP_FLOW = "setup_flow"
-
-
 class SimpleCommands(StrEnum):
     """
     Additional simple commands not covered by standard media-player features.

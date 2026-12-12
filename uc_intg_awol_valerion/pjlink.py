@@ -15,10 +15,9 @@ from dataclasses import dataclass, field
 from uc_intg_awol_valerion.const import (
     AwolValerionCommands,
     AwolValerionStates,
-    Loggers,
 )
 
-_LOG = logging.getLogger(Loggers.PJLINK)
+_LOG = logging.getLogger(__name__)
 
 # PJLink power reply codes (from ``%1POWR ?`` / ``%1POWR=<n>``)
 # PJLink power reply codes (from ``%1POWR ?`` / ``%1POWR=<n>``)

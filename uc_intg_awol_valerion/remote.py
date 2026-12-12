@@ -18,13 +18,12 @@ from ucapi_framework import Entity, create_entity_id
 from uc_intg_awol_valerion.config import AwolValerionConfig
 from uc_intg_awol_valerion.const import (
     AwolValerionStates,
-    Loggers,
     SimpleCommands,
 )
 from uc_intg_awol_valerion.device import AwolValerionDevice
 from uc_intg_awol_valerion.simple_commands import get_simple_command_map
 
-_LOG = logging.getLogger(Loggers.REMOTE)
+_LOG = logging.getLogger(__name__)
 
 _REMOTE_STATE_MAPPING = {
     AwolValerionStates.ON: States.ON,

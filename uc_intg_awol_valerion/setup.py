@@ -14,10 +14,9 @@ from ucapi import IntegrationSetupError, RequestUserInput, SetupError
 from ucapi_framework import BaseSetupFlow
 
 from uc_intg_awol_valerion.config import AwolValerionConfig
-from uc_intg_awol_valerion.const import Loggers
 from uc_intg_awol_valerion.pjlink import PJLinkAuthError, PJLinkClient, PJLinkIdentity
 
-_LOG = logging.getLogger(Loggers.SETUP_FLOW)
+_LOG = logging.getLogger(__name__)
 
 # This form is displayed when the user chooses manual device entry
 _MANUAL_INPUT_SCHEMA = RequestUserInput(
