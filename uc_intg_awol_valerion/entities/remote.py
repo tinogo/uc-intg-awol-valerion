@@ -1,5 +1,3 @@
-# pylint: disable=duplicate-code
-
 """
 Remote Entity.
 
@@ -21,9 +19,16 @@ from uc_intg_awol_valerion.const import (
     SimpleCommands,
 )
 from uc_intg_awol_valerion.device import AwolValerionDevice
-from uc_intg_awol_valerion.simple_commands import get_simple_command_map
+from uc_intg_awol_valerion.simple_commands import (
+    DeviceCommand,
+    get_simple_command_map,
+)
 
 _LOG = logging.getLogger(__name__)
+
+_DEFAULT_REPEAT = 1
+_DEFAULT_DELAY_MS = 100
+_MS_PER_SECOND = 1000
 
 _REMOTE_STATE_MAPPING = {
     AwolValerionStates.ON: States.ON,
@@ -51,9 +56,9 @@ class AwolValerionRemote(Remote, Entity):
         """
         self._device = device
 
-        self._command_map = {
-            **get_simple_command_map(self._device),
-        }
+        self._command_map: dict[str, DeviceCommand] = get_simple_command_map(
+            self._device
+        )
 
         entity_id = create_entity_id(EntityTypes.REMOTE, device.identifier)
 
@@ -103,41 +108,43 @@ class AwolValerionRemote(Remote, Entity):
         try:
             match cmd_id:
                 case cmd_id if cmd_id in self._command_map:
-                    await self._command_map[cmd_id]()
+                    success = await self._command_map[cmd_id]()
 
                 case remote.Commands.ON:
-                    await self._device.power_on()
+                    success = await self._device.power_on()
 
                 case remote.Commands.OFF:
-                    await self._device.power_off()
+                    success = await self._device.power_off()
 
                 case remote.Commands.TOGGLE:
-                    await self._device.power_toggle()
+                    success = await self._device.power_toggle()
 
                 case remote.Commands.SEND_CMD:
                     command = params.get("command")
                     if not command:
                         return StatusCodes.BAD_REQUEST
-                    repeat = params.get("repeat", 1)
-                    delay = params.get("delay", 100)
-                    await self._handle_send_cmd(command, repeat, delay)
+                    repeat = params.get("repeat", _DEFAULT_REPEAT)
+                    delay = params.get("delay", _DEFAULT_DELAY_MS)
+                    success = await self._handle_send_cmd(command, repeat, delay)
 
                 case remote.Commands.SEND_CMD_SEQUENCE:
                     command_list = params.get("sequence")
                     if not command_list:
                         return StatusCodes.BAD_REQUEST
-                    repeat = params.get("repeat", 1)
-                    delay = params.get("delay", 100)
+                    repeat = params.get("repeat", _DEFAULT_REPEAT)
+                    delay = params.get("delay", _DEFAULT_DELAY_MS)
 
                     for command in command_list:
-                        await self._handle_send_cmd(command, repeat, delay)
+                        if not await self._handle_send_cmd(command, repeat, delay):
+                            return StatusCodes.SERVER_ERROR
+                    success = True
 
                 # --- unhandled commands ---
                 case _:
                     _LOG.warning("Unhandled command: %s", cmd_id)
                     return StatusCodes.NOT_IMPLEMENTED
 
-            return StatusCodes.OK
+            return StatusCodes.OK if success else StatusCodes.SERVER_ERROR
 
         except ValueError as ex:
             _LOG.warning("Invalid parameters for command %s: %s", cmd_id, ex)
@@ -147,15 +154,21 @@ class AwolValerionRemote(Remote, Entity):
             _LOG.exception("Error executing command %s", cmd_id)
             return StatusCodes.SERVER_ERROR
 
-    async def _handle_send_cmd(self, command: str, repeat: int, delay: int) -> None:
+    async def _handle_send_cmd(self, command: str, repeat: int, delay: int) -> bool:
+        """Send a command repeatedly; stop and return False when it fails."""
         for _ in range(repeat):
             if command in self._command_map:
-                await self._command_map[command]()
+                success = await self._command_map[command]()
             else:
-                await self._device.send_raw(command)
+                success = await self._device.send_raw(command)
+
+            if not success:
+                return False
 
             if delay > 0:
-                await asyncio.sleep(delay / 1000)
+                await asyncio.sleep(delay / _MS_PER_SECOND)
+
+        return True
 
     def map_entity_states(self, device_state: AwolValerionStates) -> States:
         """Convert a device-specific state to a UC API entity state."""

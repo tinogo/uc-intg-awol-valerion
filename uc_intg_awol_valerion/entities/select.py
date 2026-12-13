@@ -1,5 +1,3 @@
-# pylint: disable=duplicate-code
-
 """
 Select Entity.
 
@@ -10,7 +8,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Any
 
 from ucapi import EntityTypes, Select, StatusCodes
 from ucapi.select import Attributes as SelectAttr
@@ -25,6 +23,8 @@ from uc_intg_awol_valerion.const import (
 from uc_intg_awol_valerion.device import AwolValerionDevice
 
 _LOG = logging.getLogger(__name__)
+
+_MAX_LASER_LUMINANCE = 10
 
 _SELECT_STATE_MAPPING = {
     AwolValerionStates.ON: States.ON,
@@ -54,7 +54,7 @@ class SelectConfig:
     command_template: str
     get_current_option: Callable[[AwolValerionDevice], str | None]
     get_options: Callable[[AwolValerionDevice], list[str]]
-    map_option_to_device_value: Callable[[AwolValerionDevice, str], str | None]
+    map_option_to_device_value: Callable[[AwolValerionDevice, str], str]
 
 
 SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
@@ -64,7 +64,7 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
         get_current_option=lambda device: device.status.color_temperature,
         get_options=lambda device: list(device.status.color_temperature_list.keys()),
         map_option_to_device_value=lambda device, option: (
-            device.status.color_temperature_list.get(option)
+            device.status.color_temperature_list[option]
         ),
     ),
     SelectType.DYNAMIC_TONE_MAPPING: SelectConfig(
@@ -73,7 +73,7 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
         get_current_option=lambda device: device.status.dynamic_tone_mapping,
         get_options=lambda device: device.status.allowed_dynamic_tone_mapping_list,
         map_option_to_device_value=lambda device, option: (
-            device.status.dynamic_tone_mapping_list.get(option)
+            device.status.dynamic_tone_mapping_list[option]
         ),
     ),
     SelectType.EBL: SelectConfig(
@@ -81,18 +81,18 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
         command_template=AwolValerionCommands.SET_EBL,
         get_current_option=lambda device: device.status.ebl,
         get_options=lambda device: list(device.status.ebl_list.keys()),
-        map_option_to_device_value=lambda device, option: device.status.ebl_list.get(
+        map_option_to_device_value=lambda device, option: device.status.ebl_list[
             option
-        ),
+        ],
     ),
     SelectType.GAMMA: SelectConfig(
         label="Gamma",
         command_template=AwolValerionCommands.SET_GAMMA,
         get_current_option=lambda device: device.status.gamma,
         get_options=lambda device: device.status.allowed_gamma_list,
-        map_option_to_device_value=lambda device, option: device.status.gamma_list.get(
+        map_option_to_device_value=lambda device, option: device.status.gamma_list[
             option
-        ),
+        ],
     ),
     SelectType.MOTION_ENHANCEMENT: SelectConfig(
         label="Motion Enhancement",
@@ -100,14 +100,16 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
         get_current_option=lambda device: device.status.motion_enhancement,
         get_options=lambda device: list(device.status.motion_enhancement_list.keys()),
         map_option_to_device_value=lambda device, option: (
-            device.status.motion_enhancement_list.get(option)
+            device.status.motion_enhancement_list[option]
         ),
     ),
     SelectType.LASER_LUMINANCE: SelectConfig(
         label="Laser Luminance",
         command_template=AwolValerionCommands.SET_LASER_LUMINANCE,
         get_current_option=lambda device: device.status.laser_luminance,
-        get_options=lambda _device: [str(value) for value in range(11)],
+        get_options=lambda _device: [
+            str(value) for value in range(_MAX_LASER_LUMINANCE + 1)
+        ],
         map_option_to_device_value=lambda _device, option: option,
     ),
     SelectType.PICTURE_MODE: SelectConfig(
@@ -120,6 +122,18 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
 }
 
 
+def _neighbor(
+    options: list[str], current: str | None, step: int, *, cycle: bool
+) -> str | None:
+    """Return the option next to the current one, or ``None`` at the end of the list."""
+    if current not in options:
+        return None
+    index = options.index(current) + step
+    if 0 <= index < len(options):
+        return options[index]
+    return options[index % len(options)] if cycle else None
+
+
 class AwolValerionSelect(Select, Entity):
     """Select Entity for AWOL Valerion projectors."""
 
@@ -130,40 +144,21 @@ class AwolValerionSelect(Select, Entity):
     ) -> None:
         """Initialize the select entity."""
         self._device = device
-        select_config = self._get_select_config(select_type, device)
-        self._select_config: SelectConfig = select_config["select_config"]
+        self._select_config = SELECT_CONFIGS[select_type]
+        identifier = create_entity_id(
+            EntityTypes.SELECT, device.identifier, select_type
+        )
 
-        _LOG.debug("Initializing select: %s", select_config["identifier"])
+        _LOG.debug("Initializing select: %s", identifier)
 
         super().__init__(
-            identifier=select_config["identifier"],
-            name=select_config["name"],
-            attributes=select_config["attributes"],
+            identifier=identifier,
+            name=f"{device.name} Select: {self._select_config.label}",
+            attributes={},
             cmd_handler=self.handle_command,
         )
 
         self.subscribe_to_device(device)
-
-    def _get_select_config(
-        self, select_type: SelectType, device: AwolValerionDevice
-    ) -> dict[str, Any]:
-        """Get select configuration based on type."""
-        select_entity_id = create_entity_id(
-            EntityTypes.SELECT,
-            device.identifier,
-            select_type,
-        )
-
-        config = SELECT_CONFIGS.get(select_type)
-        if config is None:
-            raise ValueError(f"Unsupported select type: {select_type}")
-
-        return {
-            "identifier": select_entity_id,
-            "name": f"{device.name} Select: {config.label}",
-            "attributes": {},
-            "select_config": config,
-        }
 
     async def handle_command(
         self,
@@ -180,7 +175,7 @@ class AwolValerionSelect(Select, Entity):
             params if params else "",
         )
 
-        return await self._handle_select_command(cmd_id, params)
+        return await self._handle_select_command(cmd_id, params or {})
 
     def _get_select_attributes(self) -> dict[str, Any]:
         """Build UC API attributes from the active select config."""
@@ -193,54 +188,44 @@ class AwolValerionSelect(Select, Entity):
         }
 
     async def _handle_select_command(
-        self,
-        cmd_id: str,
-        params: dict[str, Any] | None,
-    ) -> Literal[StatusCodes.OK]:
-        attributes = self._get_select_attributes()
-        options = list(attributes.get(SelectAttr.OPTIONS, []))
-        current_option = attributes.get(SelectAttr.CURRENT_OPTION)
-        cycle = bool(params.get("cycle")) if params is not None else False
-
-        target_option = None
+        self, cmd_id: str, params: dict[str, Any]
+    ) -> StatusCodes:
+        options = self._select_config.get_options(self._device)
+        current_option = self._select_config.get_current_option(self._device)
+        cycle = bool(params.get("cycle"))
 
         match cmd_id:
             case SelectCommands.SELECT_OPTION:
-                target_option = params.get("option") if params is not None else None
+                target_option = params.get("option")
+                if target_option not in options:
+                    _LOG.warning("Unknown option for select: %s", target_option)
+                    return StatusCodes.BAD_REQUEST
 
             case SelectCommands.SELECT_FIRST:
-                if options:
-                    target_option = options[0]
+                target_option = options[0] if options else None
 
             case SelectCommands.SELECT_LAST:
-                if options:
-                    target_option = options[-1]
+                target_option = options[-1] if options else None
 
             case SelectCommands.SELECT_NEXT:
-                if current_option in options:
-                    current_index = options.index(current_option)
-                    if current_index < len(options) - 1:
-                        target_option = options[current_index + 1]
-                    elif cycle and options:
-                        target_option = options[0]
+                target_option = _neighbor(options, current_option, 1, cycle=cycle)
 
             case SelectCommands.SELECT_PREVIOUS:
-                if current_option in options:
-                    current_index = options.index(current_option)
-                    if current_index > 0:
-                        target_option = options[current_index - 1]
-                    elif cycle and options:
-                        target_option = options[-1]
+                target_option = _neighbor(options, current_option, -1, cycle=cycle)
 
-        if target_option is not None:
-            device_value = self._select_config.map_option_to_device_value(
-                self._device, str(target_option)
-            )
-            if device_value is not None:
-                await self._device.send_raw(
-                    self._select_config.command_template.format(device_value)
-                )
+            case _:
+                _LOG.warning("Unhandled command: %s", cmd_id)
+                return StatusCodes.NOT_IMPLEMENTED
 
+        if target_option is None:
+            return StatusCodes.OK
+
+        device_value = self._select_config.map_option_to_device_value(
+            self._device, target_option
+        )
+        command = self._select_config.command_template.format(device_value)
+        if not await self._device.send_raw(command):
+            return StatusCodes.SERVER_ERROR
         return StatusCodes.OK
 
     def map_entity_states(self, device_state: AwolValerionStates) -> States:

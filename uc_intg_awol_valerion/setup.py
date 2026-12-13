@@ -160,6 +160,6 @@ class AwolValerionSetupFlow(BaseSetupFlow[AwolValerionConfig]):
         """Try to connect to the projector; return identity or empty."""
         client = PJLinkClient(config.address, config.port, config.password)
 
-        if await client.test():
+        if await client.is_reachable():
             return await client.get_identity()
         return None

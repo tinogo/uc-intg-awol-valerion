@@ -78,7 +78,7 @@ class AwolValerionCommands(StrEnum):
     SET_PICTURE_MODE = "%3PICT {}"
     SET_POWER_ON = "%1POWR 1"
     SET_POWER_OFF = "%1POWR 0"
-    SET_INPUT = "%1INPT {code}"
+    SET_INPUT = "%1INPT {}"
     SET_MUTE_ON = "%1AVMT 21"
     SET_MUTE_OFF = "%1AVMT 20"
     SET_CURSOR_UP = "%3RCNC 0"

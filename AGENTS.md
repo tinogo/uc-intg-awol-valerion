@@ -14,6 +14,7 @@ Run the same checks as the Python CI workflow (Ruff handles linting, import sort
 uv run ruff check
 uv run ruff format --check
 uv run ty check
+uv run pytest
 ```
 
 To apply fixes and formatting, use `uv run ruff check --fix` and `uv run ruff format`. For a focused check of one module, pass its path, for example:
@@ -23,7 +24,7 @@ uv run ruff check uc_intg_awol_valerion/device.py
 uv run ruff format --check uc_intg_awol_valerion/device.py
 ```
 
-There is no automated test suite or single-test runner in the repository. To run the integration locally after `uv sync`, use `uv run python -m uc_intg_awol_valerion`; runtime settings are documented in `README.md`.
+Unit tests live in `tests/` and use pytest; run a single test with `uv run pytest tests/test_device.py::test_new_device_is_unavailable`. `tests/test_pjlink.py` runs the PJLink client against `FakeProjector` (`tests/helpers.py`), a local TCP server; the device and entity tests replace the PJLink client with a mock (`tests/conftest.py`). Entity tests live in `tests/entities/`, mirroring the package layout. `tests/test_architecture.py` enforces module layering and allowed `ucapi`/`ucapi_framework` imports with ArchUnitPython; when adding a module, assign it to a layer tuple there (modules in subpackages use their package-relative path, e.g. `entities/sensor`). Mutation testing uses mutmut (`uv run mutmut run`, then `uv run mutmut results`); the mutated modules are configured under `[tool.mutmut]` in `pyproject.toml`, and the results go to the git-ignored `mutants/` folder. To run the integration locally after `uv sync`, use `uv run python -m uc_intg_awol_valerion`; runtime settings are documented in `README.md`.
 
 Build the PyInstaller driver bundle like CI with `docker build --platform linux/arm64 --target driver --output dist .`. All Dockerfile stages share the `debian:bookworm-slim` base, whose glibc must stay compatible with the Remote firmware (glibc 2.38).
 
@@ -41,4 +42,5 @@ Build the PyInstaller driver bundle like CI with `docker build --platform linux/
 - The remote and media player dispatch simple commands through `simple_commands.py`. When adding a supported simple action, keep the command enum, map, device method, and entity handler consistent.
 - Device commands should refresh/publish state through the existing device flow after a successful change. Polling is serialized by the device connection lock; PJLink requests are also serialized by the client.
 - Preserve the project’s Ruff-enforced style (configured under `[tool.ruff]` in `pyproject.toml`): double-quoted strings, Ruff's line length, import ordering checked by Ruff's isort rules, and type annotations on all function parameters and return values (enforced by the `ANN` rules). The enabled rule sets are listed under `[tool.ruff.lint]`. Manage dependencies with UV; declare them in `pyproject.toml` and keep `uv.lock` current.
+- Keep the layering enforced by `tests/test_architecture.py`: the foundation modules (`const`, `config`) depend on no package module; `pjlink.py` depends at most on `const`; `device.py` never imports entities, setup, or the composition modules; entities never import each other, `pjlink.py`, or setup; `setup.py` never imports the device or entities. The core modules must not import `ucapi`.
 - The setup UI has English and German translations; update both when changing user-facing setup text.

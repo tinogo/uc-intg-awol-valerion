@@ -1,5 +1,3 @@
-# pylint: disable=duplicate-code
-
 """
 Media Player Entity.
 
@@ -7,7 +5,6 @@ Media Player Entity.
 """
 
 import logging
-from collections.abc import Callable
 from typing import Any
 
 from ucapi import EntityTypes, MediaPlayer, StatusCodes, media_player
@@ -21,7 +18,10 @@ from uc_intg_awol_valerion.const import (
     SimpleCommands,
 )
 from uc_intg_awol_valerion.device import AwolValerionDevice
-from uc_intg_awol_valerion.simple_commands import get_simple_command_map
+from uc_intg_awol_valerion.simple_commands import (
+    DeviceCommand,
+    get_simple_command_map,
+)
 
 _LOG = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ class AwolValerionMediaPlayer(MediaPlayer, Entity):
         """
         self._device = device
 
-        self._command_map: dict[str, Callable] = {
+        self._command_map: dict[str, DeviceCommand] = {
             media_player.Commands.ON.value: device.power_on,
             media_player.Commands.OFF.value: device.power_off,
             media_player.Commands.TOGGLE.value: device.power_toggle,
@@ -128,27 +128,27 @@ class AwolValerionMediaPlayer(MediaPlayer, Entity):
         try:
             match cmd_id:
                 case cmd_id if cmd_id in self._command_map:
-                    await self._command_map[cmd_id]()
+                    success = await self._command_map[cmd_id]()
 
                 # complex commands (with parameters)
                 case media_player.Commands.VOLUME:
                     volume = params.get("volume") if params else None
                     if volume is None:
                         return StatusCodes.BAD_REQUEST
-                    await self._device.volume_x(volume)
+                    success = await self._device.volume_x(volume)
 
                 case media_player.Commands.SELECT_SOURCE:
                     source = params.get("source") if params else None
-                    if not source:
+                    if not source or source not in self._device.status.input_list:
                         return StatusCodes.BAD_REQUEST
-                    await self._device.select_source(source)
+                    success = await self._device.select_source(source)
 
                 # --- unhandled commands ---
                 case _:
                     _LOG.warning("Unhandled command: %s", cmd_id)
                     return StatusCodes.NOT_IMPLEMENTED
 
-            return StatusCodes.OK
+            return StatusCodes.OK if success else StatusCodes.SERVER_ERROR
 
         except ValueError as ex:
             _LOG.warning("Invalid parameters for command %s: %s", cmd_id, ex)
