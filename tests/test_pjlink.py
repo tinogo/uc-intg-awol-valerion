@@ -198,7 +198,6 @@ def test_commands_are_sent(method: str, args: tuple, command: str) -> None:
         ([b"%1PO", b"WR=1\r"], False, "%1POWR=1"),
         ([b"%1POWR=1\r%1AVMT=30\r"], False, "%1POWR=1"),
         ([b"%1POWR=1"], True, "%1POWR=1"),
-        ([], True, ""),
     ],
 )
 def test_lines_are_read_up_to_the_carriage_return(
@@ -213,6 +212,16 @@ def test_lines_are_read_up_to_the_carriage_return(
         return await PJLinkClient._read_line(reader)
 
     assert asyncio.run(read()) == line
+
+
+def test_reading_a_closed_connection_raises() -> None:
+    async def read() -> str:
+        reader = asyncio.StreamReader()
+        reader.feed_eof()
+        return await PJLinkClient._read_line(reader)
+
+    with pytest.raises(ConnectionError, match=r"^Connection closed by the projector$"):
+        asyncio.run(read())
 
 
 def test_send_raw_returns_the_reply() -> None:

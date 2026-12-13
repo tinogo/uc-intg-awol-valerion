@@ -434,10 +434,15 @@ class PJLinkClient:
 
     @staticmethod
     async def _read_line(reader: asyncio.StreamReader) -> str:
-        """Read one carriage-return terminated line, or what arrived before EOF."""
+        """Read one carriage-return terminated line, or what arrived before EOF.
+
+        :raises ConnectionError: if the projector closed the connection without a reply.
+        """
         try:
             raw = await asyncio.wait_for(reader.readuntil(b"\r"), timeout=_TIMEOUT)
         except asyncio.IncompleteReadError as err:
+            if not err.partial:
+                raise ConnectionError("Connection closed by the projector") from err
             raw = err.partial
         return raw.decode("utf-8", errors="replace").strip()
 
