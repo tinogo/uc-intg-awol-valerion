@@ -134,11 +134,10 @@ class AwolValerionRemote(Remote, Entity):
                     repeat = params.get("repeat", _DEFAULT_REPEAT)
                     delay = params.get("delay", _DEFAULT_DELAY_MS)
 
-                    success = True
                     for command in command_list:
-                        success = await self._handle_send_cmd(command, repeat, delay)
-                        if not success:
-                            break
+                        if not await self._handle_send_cmd(command, repeat, delay):
+                            return StatusCodes.SERVER_ERROR
+                    success = True
 
                 # --- unhandled commands ---
                 case _:

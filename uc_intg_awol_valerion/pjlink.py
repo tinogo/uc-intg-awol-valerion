@@ -116,9 +116,8 @@ def _name_of(options: Mapping[str, str], code: str | None) -> str | None:
 
 def _first_two(raw: str | None) -> tuple[str | None, str | None]:
     """Return the first two whitespace-separated values, or ``None`` for missing ones."""
-    values = raw.split() if raw is not None else []
-    padded = [*values[:2], None, None]
-    return padded[0], padded[1]
+    first, second, *_ = [*(raw.split() if raw is not None else []), None, None]
+    return first, second
 
 
 def _power_state(value: str | None) -> AwolValerionStates:
