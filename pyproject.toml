@@ -16,7 +16,7 @@ urls.Repository = "https://github.com/tinogo/uc-intg-awol-valerion"
 dependencies = [
     # Core dependencies
     "ucapi~=0.8",
-    "ucapi-framework~=1.10",
+    "ucapi-framework~=1.12",
 ]
 
 [dependency-groups]

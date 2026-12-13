@@ -1039,7 +1039,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "ucapi", specifier = "~=0.8" },
-    { name = "ucapi-framework", specifier = "~=1.10" },
+    { name = "ucapi-framework", specifier = "~=1.12" },
 ]
 
 [package.metadata.requires-dev]
