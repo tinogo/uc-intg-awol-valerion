@@ -258,3 +258,50 @@ def test_sync_state_reports_the_device_state(
     projector.run(remote.sync_state())
 
     remote.update.assert_called_once_with({RemoteAttr.STATE: state})
+
+
+@pytest.mark.parametrize(
+    ("cmd_id", "method"),
+    [
+        (Commands.ON, "power_on"),
+        (Commands.OFF, "power_off"),
+        (Commands.TOGGLE, "power_toggle"),
+        (SimpleCommands.MENU, "menu"),
+    ],
+)
+def test_failed_device_command_is_a_server_error(
+    projector: DeviceUnderTest, device_calls: MagicMock, cmd_id: str, method: str
+) -> None:
+    getattr(device_calls, method).return_value = False
+
+    assert send_command(projector, cmd_id) == StatusCodes.SERVER_ERROR
+
+
+@pytest.mark.parametrize("command", [SimpleCommands.VOLUME_UP, "%3RCNC 4"])
+def test_send_cmd_stops_repeating_after_a_failure(
+    projector: DeviceUnderTest,
+    device_calls: MagicMock,
+    sleep: AsyncMock,
+    command: str,
+) -> None:
+    device_calls.volume_up.return_value = False
+    device_calls.send_raw.return_value = False
+    params = {"command": command, "repeat": 3}
+
+    assert send_command(projector, Commands.SEND_CMD, params) == (
+        StatusCodes.SERVER_ERROR
+    )
+    assert len(device_calls.mock_calls) == 1
+    sleep.assert_not_awaited()
+
+
+def test_send_cmd_sequence_stops_at_the_first_failure(
+    projector: DeviceUnderTest, device_calls: MagicMock, sleep: AsyncMock
+) -> None:
+    device_calls.cursor_down.return_value = False
+    params = {"sequence": [SimpleCommands.MENU, SimpleCommands.CURSOR_DOWN, "%3RCNC 4"]}
+
+    assert send_command(projector, Commands.SEND_CMD_SEQUENCE, params) == (
+        StatusCodes.SERVER_ERROR
+    )
+    assert device_calls.mock_calls == [call.menu(), call.cursor_down()]

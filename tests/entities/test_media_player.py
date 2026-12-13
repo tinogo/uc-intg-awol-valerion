@@ -108,6 +108,8 @@ def test_volume_command_sets_the_volume(
 def test_select_source_command_selects_the_source(
     projector: DeviceUnderTest, device_calls: MagicMock
 ) -> None:
+    projector.device.status.input_list = {"HDMI 1": "31"}
+
     assert send_command(projector, Commands.SELECT_SOURCE, {"source": "HDMI 1"}) == (
         StatusCodes.OK
     )
@@ -143,12 +145,37 @@ def test_unknown_commands_are_not_implemented(
     assert device_calls.mock_calls == []
 
 
-def test_failed_device_command_still_reports_ok(
+def test_unknown_source_is_a_bad_request(
     projector: DeviceUnderTest, device_calls: MagicMock
 ) -> None:
-    device_calls.power_on.return_value = False
+    projector.device.status.input_list = {"HDMI 1": "31"}
 
-    assert send_command(projector, Commands.ON) == StatusCodes.OK
+    assert send_command(projector, Commands.SELECT_SOURCE, {"source": "HDMI 2"}) == (
+        StatusCodes.BAD_REQUEST
+    )
+    assert device_calls.mock_calls == []
+
+
+@pytest.mark.parametrize(
+    ("cmd_id", "params", "method"),
+    [
+        (Commands.ON, None, "power_on"),
+        (Commands.MUTE_TOGGLE, None, "mute_toggle"),
+        (Commands.VOLUME, {"volume": 42}, "volume_x"),
+        (Commands.SELECT_SOURCE, {"source": "HDMI 1"}, "select_source"),
+    ],
+)
+def test_failed_device_command_is_a_server_error(
+    projector: DeviceUnderTest,
+    device_calls: MagicMock,
+    cmd_id: str,
+    params: dict[str, Any] | None,
+    method: str,
+) -> None:
+    projector.device.status.input_list = {"HDMI 1": "31"}
+    getattr(device_calls, method).return_value = False
+
+    assert send_command(projector, cmd_id, params) == StatusCodes.SERVER_ERROR
 
 
 def test_invalid_values_are_a_bad_request(

@@ -10,7 +10,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Any
 
 from ucapi import EntityTypes, Select, StatusCodes
 from ucapi.select import Attributes as SelectAttr
@@ -196,7 +196,7 @@ class AwolValerionSelect(Select, Entity):
         self,
         cmd_id: str,
         params: dict[str, Any] | None,
-    ) -> Literal[StatusCodes.OK]:
+    ) -> StatusCodes:
         attributes = self._get_select_attributes()
         options = list(attributes.get(SelectAttr.OPTIONS, []))
         current_option = attributes.get(SelectAttr.CURRENT_OPTION)
@@ -236,10 +236,10 @@ class AwolValerionSelect(Select, Entity):
             device_value = self._select_config.map_option_to_device_value(
                 self._device, str(target_option)
             )
-            if device_value is not None:
-                await self._device.send_raw(
-                    self._select_config.command_template.format(device_value)
-                )
+            if device_value is not None and not await self._device.send_raw(
+                self._select_config.command_template.format(device_value)
+            ):
+                return StatusCodes.SERVER_ERROR
 
         return StatusCodes.OK
 

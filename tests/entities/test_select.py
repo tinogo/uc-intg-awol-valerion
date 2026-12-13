@@ -307,14 +307,14 @@ def test_navigation_without_options_does_nothing(
     assert device_calls.mock_calls == []
 
 
-def test_failed_device_command_still_reports_ok(
+def test_failed_device_command_is_a_server_error(
     projector: DeviceUnderTest, device_calls: MagicMock
 ) -> None:
     device_calls.send_raw.return_value = False
 
     status = send_command(projector, SelectType.EBL, SelectCommands.SELECT_FIRST)
 
-    assert status == StatusCodes.OK
+    assert status == StatusCodes.SERVER_ERROR
 
 
 @pytest.mark.parametrize(("state", "entity_state"), STATE_MAPPING.items())

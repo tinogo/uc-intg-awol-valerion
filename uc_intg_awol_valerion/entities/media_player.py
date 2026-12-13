@@ -128,27 +128,27 @@ class AwolValerionMediaPlayer(MediaPlayer, Entity):
         try:
             match cmd_id:
                 case cmd_id if cmd_id in self._command_map:
-                    await self._command_map[cmd_id]()
+                    success = await self._command_map[cmd_id]()
 
                 # complex commands (with parameters)
                 case media_player.Commands.VOLUME:
                     volume = params.get("volume") if params else None
                     if volume is None:
                         return StatusCodes.BAD_REQUEST
-                    await self._device.volume_x(volume)
+                    success = await self._device.volume_x(volume)
 
                 case media_player.Commands.SELECT_SOURCE:
                     source = params.get("source") if params else None
-                    if not source:
+                    if not source or source not in self._device.status.input_list:
                         return StatusCodes.BAD_REQUEST
-                    await self._device.select_source(source)
+                    success = await self._device.select_source(source)
 
                 # --- unhandled commands ---
                 case _:
                     _LOG.warning("Unhandled command: %s", cmd_id)
                     return StatusCodes.NOT_IMPLEMENTED
 
-            return StatusCodes.OK
+            return StatusCodes.OK if success else StatusCodes.SERVER_ERROR
 
         except ValueError as ex:
             _LOG.warning("Invalid parameters for command %s: %s", cmd_id, ex)

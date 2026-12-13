@@ -44,7 +44,7 @@ def device_calls(
             continue
         if name in ("establish_connection", "poll_device"):
             continue
-        mock = AsyncMock()
+        mock = AsyncMock(return_value=True)
         recorder.attach_mock(mock, name)
         monkeypatch.setattr(projector.device, name, mock)
     return recorder
