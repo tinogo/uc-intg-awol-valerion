@@ -629,5 +629,12 @@ class PJLinkClient:
         return None
 
     async def send_raw(self, command: str) -> str:
-        """Send a raw PJLink command string (e.g. ``%1INPT 32``)."""
-        return await self._send(command)
+        """Send a raw PJLink command string (e.g. ``%1INPT 32``) and return the reply.
+
+        :raises PJLinkError: if the projector answers with an error code.
+        """
+        response = await self._send(command)
+        value = self._value(response)
+        if value is not None and self._is_err(value):
+            raise PJLinkError(f"Projector rejected '{command}': {response}")
+        return response

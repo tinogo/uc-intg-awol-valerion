@@ -1,7 +1,7 @@
 """Tests for the device: polling, state and commands."""
 
 import asyncio
-from unittest.mock import MagicMock, call
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -11,6 +11,7 @@ from uc_intg_awol_valerion.config import AwolValerionConfig
 from uc_intg_awol_valerion.const import AwolValerionCommands, AwolValerionStates
 from uc_intg_awol_valerion.pjlink import (
     PJLinkAuthError,
+    PJLinkError,
     PJLinkIdentity,
     PJLinkStatus,
 )
@@ -397,18 +398,14 @@ def test_volume_raises_for_non_numeric_values(projector: DeviceUnderTest) -> Non
         projector.run(projector.device.volume_x("loud"))  # ty: ignore[invalid-argument-type]
 
 
-def test_failed_raw_command_returns_false(projector: DeviceUnderTest) -> None:
-    projector.client.send_raw.side_effect = OSError("down")
+@pytest.mark.parametrize(
+    "error", [OSError("down"), PJLinkError("Projector rejected '%3RCNC 4'")]
+)
+def test_failed_raw_command_returns_false(
+    projector: DeviceUnderTest, error: Exception
+) -> None:
+    projector.client.send_raw.side_effect = error
 
     assert projector.run(projector.device.send_raw("%3RCNC 4")) is False
 
     projector.push_update.assert_not_called()
-
-
-def test_raw_command_reports_success_even_for_error_replies(
-    projector: DeviceUnderTest,
-) -> None:
-    projector.client.send_raw.return_value = "%3RCNC=ERR2"
-
-    assert projector.run(projector.device.send_raw("%3RCNC 4")) is True
-    assert projector.client.mock_calls[0] == call.send_raw("%3RCNC 4")

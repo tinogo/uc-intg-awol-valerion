@@ -180,7 +180,6 @@ def test_each_command_uses_its_own_connection() -> None:
         ("select_input", ("32",), "%1INPT 32"),
         ("set_mute", (True,), "%1AVMT 21"),
         ("set_mute", (False,), "%1AVMT 20"),
-        ("send_raw", ("%3RCNC 4",), "%3RCNC 4"),
     ],
 )
 def test_commands_are_sent(method: str, args: tuple, command: str) -> None:
@@ -197,6 +196,21 @@ def test_send_raw_returns_the_reply() -> None:
     assert run_with(projector, lambda client: client.send_raw("%3RCNC 4")) == (
         "%3RCNC=OK"
     )
+    assert projector.received == ["%3RCNC 4"]
+
+
+@pytest.mark.parametrize("reply", ["%3RCNC=ERR2", "%3RCNC=ERR4", "%3RCNC=ERRA"])
+def test_send_raw_raises_for_error_replies(reply: str) -> None:
+    projector = FakeProjector({"%3RCNC 4": reply})
+
+    with pytest.raises(PJLinkError, match=rf"^Projector rejected '%3RCNC 4': {reply}$"):
+        run_with(projector, lambda client: client.send_raw("%3RCNC 4"))
+
+
+def test_send_raw_returns_replies_without_a_value() -> None:
+    projector = FakeProjector({"%3RCNC 4": "%3RCNC"})
+
+    assert run_with(projector, lambda client: client.send_raw("%3RCNC 4")) == "%3RCNC"
 
 
 def test_commands_ignore_error_replies() -> None:
