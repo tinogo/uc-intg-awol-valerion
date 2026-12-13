@@ -83,69 +83,71 @@ SENSOR_CONFIGS: dict[SensorType, SensorConfig] = {
     SensorType.INPUT_RESOLUTION: SensorConfig(
         label="Input Resolution",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.input_resolution),
+        value_getter=lambda device: device.status.input_resolution,
     ),
     SensorType.RECOMMENDED_RESOLUTION: SensorConfig(
         label="Recommended Resolution",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.identity.rec_resolution),
+        value_getter=lambda device: device.identity.rec_resolution,
     ),
     SensorType.ASPECT_RATIO: SensorConfig(
         label="Aspect Ratio",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.aspect_ratio),
+        value_getter=lambda device: device.status.aspect_ratio,
     ),
     SensorType.COLOR_TEMPERATURE: SensorConfig(
         label="Color Temperature",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.color_temperature),
+        value_getter=lambda device: device.status.color_temperature,
     ),
     SensorType.DYNAMIC_TONE_MAPPING: SensorConfig(
         label="Dynamic Tone Mapping",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.dynamic_tone_mapping),
+        value_getter=lambda device: device.status.dynamic_tone_mapping,
     ),
     SensorType.EBL: SensorConfig(
         label="EBL",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.ebl),
+        value_getter=lambda device: device.status.ebl,
     ),
     SensorType.FAN_SPEED: SensorConfig(
         label="Fan Speed",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.fan_speed_display),
+        value_getter=lambda device: device.status.fan_speed_display,
     ),
     SensorType.GAMMA: SensorConfig(
         label="Gamma",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.gamma),
+        value_getter=lambda device: device.status.gamma,
     ),
     SensorType.LASER_LUMINANCE: SensorConfig(
         label="Laser Luminance",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.laser_luminance),
+        value_getter=lambda device: device.status.laser_luminance,
     ),
     SensorType.MOTION_ENHANCEMENT: SensorConfig(
         label="Motion Enhancement",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.motion_enhancement),
+        value_getter=lambda device: device.status.motion_enhancement,
     ),
     SensorType.PICTURE_MODE: SensorConfig(
         label="Picture Mode",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.picture_mode),
+        value_getter=lambda device: device.status.picture_mode,
     ),
     SensorType.SIGNAL_INFO: SensorConfig(
         label="Signal Info",
         device_class=DeviceClasses.CUSTOM,
         value_getter=lambda device: (
-            device.status.signal_info.pretty_print if device.status.signal_info else ""
+            device.status.signal_info.pretty_print
+            if device.status.signal_info
+            else None
         ),
     ),
     SensorType.TEMPERATURE: SensorConfig(
         label="Temperature",
         device_class=DeviceClasses.CUSTOM,
-        value_getter=lambda device: str(device.status.temperature_display),
+        value_getter=lambda device: device.status.temperature_display,
     ),
 }
 
@@ -186,7 +188,7 @@ class AwolValerionSensor(Sensor, Entity):
         """Build UC API attributes from the active sensor config."""
         attributes = {
             SensorAttr.STATE: _SENSOR_STATE_MAPPING[self._device.state],
-            SensorAttr.VALUE: self._sensor_config.value_getter(self._device),
+            SensorAttr.VALUE: self._sensor_config.value_getter(self._device) or "",
         }
         if self._sensor_config.unit is not None:
             attributes[SensorAttr.UNIT] = self._sensor_config.unit

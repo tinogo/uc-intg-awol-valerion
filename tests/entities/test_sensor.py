@@ -28,21 +28,21 @@ STATE_MAPPING = {
 # The label and the values of each sensor type for a full and an empty status.
 SENSORS: dict[SensorType, tuple[str, Any, Any]] = {
     SensorType.MUTE: ("Mute", "on", "off"),
-    SensorType.SOURCE: ("Source", "HDMI 2", None),
+    SensorType.SOURCE: ("Source", "HDMI 2", ""),
     SensorType.VOLUME: ("Volume", "42", "0"),
-    SensorType.INPUT_RESOLUTION: ("Input Resolution", "3840x2160", "None"),
+    SensorType.INPUT_RESOLUTION: ("Input Resolution", "3840x2160", ""),
     SensorType.RECOMMENDED_RESOLUTION: ("Recommended Resolution", "4K", ""),
-    SensorType.ASPECT_RATIO: ("Aspect Ratio", "16:9", "None"),
-    SensorType.COLOR_TEMPERATURE: ("Color Temperature", "Warm 2", "None"),
-    SensorType.DYNAMIC_TONE_MAPPING: ("Dynamic Tone Mapping", "High", "None"),
-    SensorType.EBL: ("EBL", "Medium", "None"),
-    SensorType.FAN_SPEED: ("Fan Speed", "F1: 1200 RPM, F2: 1300 RPM", "None"),
-    SensorType.GAMMA: ("Gamma", "2.2", "None"),
-    SensorType.LASER_LUMINANCE: ("Laser Luminance", "7", "None"),
-    SensorType.MOTION_ENHANCEMENT: ("Motion Enhancement", "Standard", "None"),
-    SensorType.PICTURE_MODE: ("Picture Mode", "Cinema", "None"),
+    SensorType.ASPECT_RATIO: ("Aspect Ratio", "16:9", ""),
+    SensorType.COLOR_TEMPERATURE: ("Color Temperature", "Warm 2", ""),
+    SensorType.DYNAMIC_TONE_MAPPING: ("Dynamic Tone Mapping", "High", ""),
+    SensorType.EBL: ("EBL", "Medium", ""),
+    SensorType.FAN_SPEED: ("Fan Speed", "F1: 1200 RPM, F2: 1300 RPM", ""),
+    SensorType.GAMMA: ("Gamma", "2.2", ""),
+    SensorType.LASER_LUMINANCE: ("Laser Luminance", "7", ""),
+    SensorType.MOTION_ENHANCEMENT: ("Motion Enhancement", "Standard", ""),
+    SensorType.PICTURE_MODE: ("Picture Mode", "Cinema", ""),
     SensorType.SIGNAL_INFO: ("Signal Info", "3840x2160 | HDR | BT.2020", ""),
-    SensorType.TEMPERATURE: ("Temperature", "T1: 41°C, T2: 43°C", "None"),
+    SensorType.TEMPERATURE: ("Temperature", "T1: 41°C, T2: 43°C", ""),
 }
 
 FULL_STATUS = PJLinkStatus(
