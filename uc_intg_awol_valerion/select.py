@@ -161,7 +161,7 @@ class AwolValerionSelect(Select, Entity):
         return {
             "identifier": select_entity_id,
             "name": f"{device.name} Select: {config.label}",
-            "attributes": self._device.get_device_attributes(select_entity_id),
+            "attributes": {},
             "select_config": config,
         }
 

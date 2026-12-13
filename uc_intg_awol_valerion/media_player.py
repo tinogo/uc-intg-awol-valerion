@@ -87,7 +87,7 @@ class AwolValerionMediaPlayer(MediaPlayer, Entity):
                 media_player.Features.MUTE_TOGGLE,
                 media_player.Features.SELECT_SOURCE,
             ],
-            attributes=device.get_device_attributes(entity_id),
+            attributes={},
             device_class=DeviceClasses.TV,
             options={
                 media_player.Options.SIMPLE_COMMANDS: [
@@ -131,10 +131,14 @@ class AwolValerionMediaPlayer(MediaPlayer, Entity):
                 # complex commands (with parameters)
                 case media_player.Commands.VOLUME:
                     volume = params.get("volume") if params else None
+                    if volume is None:
+                        return StatusCodes.BAD_REQUEST
                     await self._device.volume_x(volume)
 
                 case media_player.Commands.SELECT_SOURCE:
                     source = params.get("source") if params else None
+                    if not source:
+                        return StatusCodes.BAD_REQUEST
                     await self._device.select_source(source)
 
                 # --- unhandled commands ---

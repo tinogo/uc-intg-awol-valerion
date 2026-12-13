@@ -190,7 +190,7 @@ class AwolValerionSensor(Sensor, Entity):
             "identifier": sensor_entity_id,
             "name": f"{device.name} Sensor: {config.label}",
             "device_class": config.device_class,
-            "attributes": self._device.get_device_attributes(sensor_entity_id),
+            "attributes": {},
             "sensor_config": config,
         }
 

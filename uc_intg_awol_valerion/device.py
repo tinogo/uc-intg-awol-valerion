@@ -56,7 +56,7 @@ class AwolValerionDevice(PollingDevice):
         self._fail_count = 0
 
     @property
-    def address(self) -> str | None:
+    def address(self) -> str:
         """Return the device address."""
         return self._device_config.address
 
@@ -246,7 +246,7 @@ class AwolValerionDevice(PollingDevice):
         """Decrease the projector's volume."""
         return await self.send_raw(const.AwolValerionCommands.SET_VOLUME_DOWN)
 
-    async def volume_x(self, volume) -> bool:
+    async def volume_x(self, volume: int) -> bool:
         """Set the projector's volume to a specific level."""
         sanitized_volume = max(MIN_VOLUME, min(MAX_VOLUME, int(volume)))
 
