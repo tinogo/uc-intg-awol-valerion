@@ -200,48 +200,40 @@ def test_select_option_sends_the_device_value(
     assert device_calls.mock_calls == [call.send_raw(expected.command.format(value))]
 
 
-def test_select_option_sends_gamma_values_even_if_not_allowed(
-    projector: DeviceUnderTest, device_calls: MagicMock
-) -> None:
-    status = send_command(
-        projector, SelectType.GAMMA, SelectCommands.SELECT_OPTION, {"option": "HLG"}
-    )
-
-    assert status == StatusCodes.OK
-    assert device_calls.mock_calls == [call.send_raw("%3GAMA 5")]
-
-
 @pytest.mark.parametrize(
-    ("select_type", "option", "command"),
+    ("select_type", "params"),
     [
-        (SelectType.LASER_LUMINANCE, "bright", "%3LASL bright"),
-        (SelectType.PICTURE_MODE, "Unknown", "%3PICT Unknown"),
-        (SelectType.PICTURE_MODE, 3, "%3PICT 3"),
+        (SelectType.COLOR_TEMPERATURE, None),
+        (SelectType.COLOR_TEMPERATURE, {}),
+        (SelectType.COLOR_TEMPERATURE, {"option": None}),
+        (SelectType.COLOR_TEMPERATURE, {"option": "Hot"}),
+        (SelectType.GAMMA, {"option": "HLG"}),
+        (SelectType.LASER_LUMINANCE, {"option": "bright"}),
+        (SelectType.LASER_LUMINANCE, {"option": 3}),
+        (SelectType.PICTURE_MODE, {"option": "Unknown"}),
     ],
 )
-def test_select_option_passes_free_values_through(
+def test_select_option_rejects_missing_or_unknown_options(
     projector: DeviceUnderTest,
+    hdr_status: PJLinkStatus,
     device_calls: MagicMock,
     select_type: SelectType,
-    option: Any,
-    command: str,
+    params: dict[str, Any] | None,
 ) -> None:
-    send_command(
-        projector, select_type, SelectCommands.SELECT_OPTION, {"option": option}
-    )
+    hdr_status.signal_info = SignalInfo(hdr=False)
 
-    assert device_calls.mock_calls == [call.send_raw(command)]
+    status = send_command(projector, select_type, SelectCommands.SELECT_OPTION, params)
+
+    assert status == StatusCodes.BAD_REQUEST
+    assert device_calls.mock_calls == []
 
 
-@pytest.mark.parametrize("params", [None, {}, {"option": None}, {"option": "Hot"}])
-def test_select_option_ignores_missing_or_unknown_options(
-    projector: DeviceUnderTest, device_calls: MagicMock, params: dict[str, Any] | None
+def test_unknown_commands_are_not_implemented(
+    projector: DeviceUnderTest, device_calls: MagicMock
 ) -> None:
-    status = send_command(
-        projector, SelectType.COLOR_TEMPERATURE, SelectCommands.SELECT_OPTION, params
-    )
+    status = send_command(projector, SelectType.COLOR_TEMPERATURE, "unknown")
 
-    assert status == StatusCodes.OK
+    assert status == StatusCodes.NOT_IMPLEMENTED
     assert device_calls.mock_calls == []
 
 
@@ -261,7 +253,6 @@ def test_select_option_ignores_missing_or_unknown_options(
         (None, SelectCommands.SELECT_NEXT, {"cycle": True}, None),
         (None, SelectCommands.SELECT_PREVIOUS, {"cycle": True}, None),
         (None, SelectCommands.SELECT_FIRST, None, "%3CLTP 0"),
-        ("1", "unknown", None, None),
     ],
 )
 def test_navigation_commands_select_the_neighbor(

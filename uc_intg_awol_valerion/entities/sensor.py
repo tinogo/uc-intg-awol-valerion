@@ -58,8 +58,8 @@ class SensorConfig:
     """Configuration for one sensor type."""
 
     label: str
-    device_class: str
-    value_getter: Callable[[AwolValerionDevice], Any]
+    device_class: DeviceClasses
+    value_getter: Callable[[AwolValerionDevice], str | None]
     unit: str | None = None
 
 
@@ -156,43 +156,23 @@ class AwolValerionSensor(Sensor, Entity):
     def __init__(self, device: AwolValerionDevice, sensor_type: SensorType) -> None:
         """Initialize the sensor entity."""
         self._device = device
-        sensor_config = self._get_sensor_config(sensor_type, device)
-        self._sensor_config: SensorConfig = sensor_config["sensor_config"]
+        self._sensor_config = SENSOR_CONFIGS[sensor_type]
+        identifier = create_entity_id(
+            EntityTypes.SENSOR, device.identifier, sensor_type
+        )
 
-        _LOG.debug("Initializing sensor: %s", sensor_config["identifier"])
+        _LOG.debug("Initializing sensor: %s", identifier)
 
         super().__init__(
-            identifier=sensor_config["identifier"],
-            name=sensor_config["name"],
+            identifier=identifier,
+            name=f"{device.name} Sensor: {self._sensor_config.label}",
             features=[],
-            attributes=sensor_config["attributes"],
-            device_class=sensor_config["device_class"],
-            options=sensor_config.get("options", {}),
+            attributes={},
+            device_class=self._sensor_config.device_class,
+            options={},
         )
 
         self.subscribe_to_device(device)
-
-    def _get_sensor_config(
-        self, sensor_type: SensorType, device: AwolValerionDevice
-    ) -> dict[str, Any]:
-        """Get sensor configuration based on type."""
-        sensor_entity_id = create_entity_id(
-            EntityTypes.SENSOR,
-            device.identifier,
-            sensor_type,
-        )
-
-        config = SENSOR_CONFIGS.get(sensor_type)
-        if config is None:
-            raise ValueError(f"Unsupported sensor type: {sensor_type}")
-
-        return {
-            "identifier": sensor_entity_id,
-            "name": f"{device.name} Sensor: {config.label}",
-            "device_class": config.device_class,
-            "attributes": {},
-            "sensor_config": config,
-        }
 
     def map_entity_states(self, device_state: AwolValerionStates) -> States:
         """Convert a device-specific state to a UC API entity state."""
