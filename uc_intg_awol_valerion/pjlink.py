@@ -5,8 +5,6 @@ serialised through a lock. Handles the optional MD5 authentication handshake
 and parses the AWOL Valerion responses.
 """
 
-from __future__ import annotations
-
 import asyncio
 import contextlib
 import functools
