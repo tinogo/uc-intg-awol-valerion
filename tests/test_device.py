@@ -278,13 +278,14 @@ def test_failed_power_commands_return_false(
 
 
 @pytest.mark.parametrize("method", ["power_on", "power_off"])
-def test_power_commands_raise_when_the_power_query_fails(
+def test_power_commands_fail_when_the_power_query_fails(
     projector: DeviceUnderTest, method: str
 ) -> None:
     projector.client.get_power.side_effect = OSError("down")
 
-    with pytest.raises(OSError, match="down"):
-        projector.run(getattr(projector.device, method)())
+    assert projector.run(getattr(projector.device, method)()) is False
+    projector.client.power_on.assert_not_awaited()
+    projector.client.power_off.assert_not_awaited()
 
 
 @pytest.mark.parametrize(

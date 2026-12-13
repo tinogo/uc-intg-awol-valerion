@@ -133,10 +133,10 @@ class AwolValerionDevice(PollingDevice):
 
     async def power_on(self) -> bool:
         """Power on the projector."""
-        if await self._client.get_power() is AwolValerionStates.ON:
-            return True
-
         try:
+            if await self._client.get_power() is AwolValerionStates.ON:
+                return True
+
             await self._client.power_on()
             await self.poll_device()
             return True
@@ -146,10 +146,10 @@ class AwolValerionDevice(PollingDevice):
 
     async def power_off(self) -> bool:
         """Power off the projector."""
-        if await self._client.get_power() is AwolValerionStates.OFF:
-            return True
-
         try:
+            if await self._client.get_power() is AwolValerionStates.OFF:
+                return True
+
             await self._client.power_off()
             await self.poll_device()
             return True
