@@ -22,6 +22,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "archunitpython>=1.8.1",
+    "mutmut>=3.10.0",
     "pre-commit>=4.5.1",
     "pyinstaller>=6.22.2",
     "pytest>=9.2.0",
@@ -73,3 +74,36 @@ ignore = [
 [tool.pytest]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.mutmut]
+source_paths = ["uc_intg_awol_valerion"]
+only_mutate = [
+    "uc_intg_awol_valerion/device.py",
+    "uc_intg_awol_valerion/entities/*.py",
+    "uc_intg_awol_valerion/pjlink.py",
+    "uc_intg_awol_valerion/setup.py",
+    "uc_intg_awol_valerion/simple_commands.py",
+]
+# Log calls, including their arguments on the following lines, are not part of the
+# tested behavior.
+do_not_mutate_patterns = ['_LOG\.\w+\(']
+# Re-test every mutant when a non-Python file or tests/conftest.py changes; without
+# tests, tests/helpers.py is not watched by default.
+on_dependency_change = "rerun"
+cache_invalidation_files = ["tests/helpers.py"]
+# Non-Python files that cannot affect the tests (mutmut already skips docs, Markdown,
+# LICENSE, .gitignore, and .pre-commit-config.yaml).
+cache_invalidation_exclude = [
+    ".archignore",
+    ".dockerignore",
+    ".github/*",
+    ".idea/*",
+    ".release-please-manifest.json",
+    "*Dockerfile",
+    "compose.yml",
+    "driver.json",
+    "release-please-config.json",
+]
+# The architecture rules analyse source files statically and cannot kill mutants;
+# mutmut's instrumented copies would also break the lines-of-code rule.
+pytest_add_cli_args = ["--ignore=tests/test_architecture.py"]
