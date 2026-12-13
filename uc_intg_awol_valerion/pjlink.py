@@ -569,7 +569,7 @@ class PJLinkClient:
 
     async def select_input(self, code: str) -> None:
         """Select a different input."""
-        await self._send(AwolValerionCommands.SET_INPUT.format(code=code))
+        await self._send(AwolValerionCommands.SET_INPUT.format(code))
 
     async def set_mute(self, muted: bool) -> None:
         """Mute/unmute the projector's audio output."""
