@@ -92,6 +92,7 @@ def test_send_cmd_sends_unknown_commands_raw(
         StatusCodes.OK
     )
     assert device_calls.mock_calls == [call.send_raw("%1POWR 1")]
+    sleep.assert_awaited_once_with(0.1)
 
 
 def test_send_cmd_repeats_with_a_delay(
@@ -110,6 +111,7 @@ def test_send_cmd_sleeps_for_a_delay_of_one_millisecond(
     params = {"command": SimpleCommands.VOLUME_UP, "delay": 1}
 
     assert send_command(projector, Commands.SEND_CMD, params) == StatusCodes.OK
+    assert device_calls.mock_calls == [call.volume_up()]
     sleep.assert_awaited_once_with(0.001)
 
 
@@ -131,6 +133,7 @@ def test_send_cmd_with_zero_repeats_does_nothing(
 
     assert send_command(projector, Commands.SEND_CMD, params) == StatusCodes.OK
     assert device_calls.mock_calls == []
+    sleep.assert_not_awaited()
 
 
 def test_send_cmd_sequence_sends_each_command(
@@ -153,6 +156,7 @@ def test_send_cmd_sequence_sends_each_command(
         call.send_raw("%3RCNC 4"),
         call.send_raw("%3RCNC 4"),
     ]
+    sleep.assert_not_awaited()
 
 
 def test_send_cmd_sequence_uses_the_given_delay(
@@ -163,6 +167,7 @@ def test_send_cmd_sequence_uses_the_given_delay(
     assert send_command(projector, Commands.SEND_CMD_SEQUENCE, params) == (
         StatusCodes.OK
     )
+    assert device_calls.mock_calls == [call.menu(), call.back()]
     assert sleep.await_args_list == [call(0.25)] * 2
 
 
@@ -174,6 +179,7 @@ def test_send_cmd_sequence_uses_the_default_delay(
     assert send_command(projector, Commands.SEND_CMD_SEQUENCE, params) == (
         StatusCodes.OK
     )
+    assert device_calls.mock_calls == [call.menu(), call.back()]
     assert sleep.await_args_list == [call(0.1)] * 2
 
 
@@ -215,6 +221,8 @@ def test_invalid_parameter_types_are_a_bad_request(
     assert send_command(projector, Commands.SEND_CMD, params) == (
         StatusCodes.SERVER_ERROR
     )
+    assert device_calls.mock_calls == []
+    sleep.assert_not_awaited()
 
 
 def test_value_errors_are_a_bad_request(
@@ -305,3 +313,4 @@ def test_send_cmd_sequence_stops_at_the_first_failure(
         StatusCodes.SERVER_ERROR
     )
     assert device_calls.mock_calls == [call.menu(), call.cursor_down()]
+    assert sleep.await_args_list == [call(0.1)]

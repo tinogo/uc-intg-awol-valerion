@@ -351,7 +351,7 @@ def test_unreachable_projector_raises_os_error() -> None:
     async def main() -> None:
         await PJLinkClient("127.0.0.1", unused_port()).get_power()
 
-    with pytest.raises(OSError):
+    with pytest.raises(ConnectionRefusedError):
         asyncio.run(main())
 
 

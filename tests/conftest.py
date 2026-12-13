@@ -17,18 +17,20 @@ from uc_intg_awol_valerion.pjlink import PJLinkClient
 def projector(monkeypatch: pytest.MonkeyPatch) -> Iterator[DeviceUnderTest]:
     """Return a device whose PJLink client is replaced by a mock."""
     loop = asyncio.new_event_loop()
-    device = AwolValerionDevice(
-        AwolValerionConfig(
-            identifier="valerion", name="Valerion", address="127.0.0.1", port=4352
-        ),
-        loop=loop,
-    )
-    client = AsyncMock(spec=PJLinkClient)
-    push_update = MagicMock()
-    monkeypatch.setattr(device, "_client", client)
-    monkeypatch.setattr(device, "push_update", push_update)
-    yield DeviceUnderTest(device, loop, client, push_update)
-    loop.close()
+    try:
+        device = AwolValerionDevice(
+            AwolValerionConfig(
+                identifier="valerion", name="Valerion", address="127.0.0.1", port=4352
+            ),
+            loop=loop,
+        )
+        client = AsyncMock(spec=PJLinkClient)
+        push_update = MagicMock()
+        monkeypatch.setattr(device, "_client", client)
+        monkeypatch.setattr(device, "push_update", push_update)
+        yield DeviceUnderTest(device, loop, client, push_update)
+    finally:
+        loop.close()
 
 
 @pytest.fixture
