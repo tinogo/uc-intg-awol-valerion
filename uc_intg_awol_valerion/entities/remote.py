@@ -25,6 +25,10 @@ from uc_intg_awol_valerion.simple_commands import get_simple_command_map
 
 _LOG = logging.getLogger(__name__)
 
+_DEFAULT_REPEAT = 1
+_DEFAULT_DELAY_MS = 100
+_MS_PER_SECOND = 1000
+
 _REMOTE_STATE_MAPPING = {
     AwolValerionStates.ON: States.ON,
     AwolValerionStates.OFF: States.OFF,
@@ -118,16 +122,16 @@ class AwolValerionRemote(Remote, Entity):
                     command = params.get("command")
                     if not command:
                         return StatusCodes.BAD_REQUEST
-                    repeat = params.get("repeat", 1)
-                    delay = params.get("delay", 100)
+                    repeat = params.get("repeat", _DEFAULT_REPEAT)
+                    delay = params.get("delay", _DEFAULT_DELAY_MS)
                     success = await self._handle_send_cmd(command, repeat, delay)
 
                 case remote.Commands.SEND_CMD_SEQUENCE:
                     command_list = params.get("sequence")
                     if not command_list:
                         return StatusCodes.BAD_REQUEST
-                    repeat = params.get("repeat", 1)
-                    delay = params.get("delay", 100)
+                    repeat = params.get("repeat", _DEFAULT_REPEAT)
+                    delay = params.get("delay", _DEFAULT_DELAY_MS)
 
                     success = True
                     for command in command_list:
@@ -162,7 +166,7 @@ class AwolValerionRemote(Remote, Entity):
                 return False
 
             if delay > 0:
-                await asyncio.sleep(delay / 1000)
+                await asyncio.sleep(delay / _MS_PER_SECOND)
 
         return True
 

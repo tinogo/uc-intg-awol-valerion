@@ -26,6 +26,8 @@ from uc_intg_awol_valerion.device import AwolValerionDevice
 
 _LOG = logging.getLogger(__name__)
 
+_MAX_LASER_LUMINANCE = 10
+
 _SELECT_STATE_MAPPING = {
     AwolValerionStates.ON: States.ON,
     AwolValerionStates.OFF: States.UNAVAILABLE,
@@ -107,7 +109,9 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
         label="Laser Luminance",
         command_template=AwolValerionCommands.SET_LASER_LUMINANCE,
         get_current_option=lambda device: device.status.laser_luminance,
-        get_options=lambda _device: [str(value) for value in range(11)],
+        get_options=lambda _device: [
+            str(value) for value in range(_MAX_LASER_LUMINANCE + 1)
+        ],
         map_option_to_device_value=lambda _device, option: option,
     ),
     SelectType.PICTURE_MODE: SelectConfig(
