@@ -14,7 +14,7 @@ Run the same checks as the Python CI workflow (Ruff handles linting, import sort
 uv run ruff check
 uv run ruff format --check
 uv run ty check
-uv run pytest
+uv run pytest --cov
 ```
 
 To apply fixes and formatting, use `uv run ruff check --fix` and `uv run ruff format`. For a focused check of one module, pass its path, for example:
@@ -24,7 +24,7 @@ uv run ruff check uc_intg_awol_valerion/device.py
 uv run ruff format --check uc_intg_awol_valerion/device.py
 ```
 
-Unit tests live in `tests/` and use pytest; run a single test with `uv run pytest tests/test_device.py::test_new_device_is_unavailable`. `tests/test_pjlink.py` runs the PJLink client against `FakeProjector` (`tests/helpers.py`), a local TCP server; the device and entity tests replace the PJLink client with a mock (`tests/conftest.py`). Entity tests live in `tests/entities/`, mirroring the package layout. `tests/test_architecture.py` enforces module layering and allowed `ucapi`/`ucapi_framework` imports with ArchUnitPython; when adding a module, assign it to a layer tuple there (modules in subpackages use their package-relative path, e.g. `entities/sensor`). Mutation testing uses mutmut (`uv run mutmut run`, then `uv run mutmut results`); the mutated modules are configured under `[tool.mutmut]` in `pyproject.toml`, and the results go to the git-ignored `mutants/` folder. To run the integration locally after `uv sync`, use `uv run python -m uc_intg_awol_valerion`; runtime settings are documented in `README.md`.
+Unit tests live in `tests/` and use pytest; run a single test with `uv run pytest tests/test_device.py::test_new_device_is_unavailable`. `tests/test_pjlink.py` runs the PJLink client against `FakeProjector` (`tests/helpers.py`), a local TCP server; the device and entity tests replace the PJLink client with a mock (`tests/conftest.py`). Entity tests live in `tests/entities/`, mirroring the package layout. `uv run pytest --cov` reports branch coverage and fails below the `fail_under` threshold in `[tool.coverage.report]`; pytest runs with strict markers/config, strict xfail, and warnings as errors. `tests/test_architecture.py` enforces module layering and allowed `ucapi`/`ucapi_framework` imports with ArchUnitPython; when adding a module, assign it to a layer tuple there (modules in subpackages use their package-relative path, e.g. `entities/sensor`). Mutation testing uses mutmut (`uv run mutmut run`, then `uv run mutmut results`); the mutated modules are configured under `[tool.mutmut]` in `pyproject.toml`, and the results go to the git-ignored `mutants/` folder. To run the integration locally after `uv sync`, use `uv run python -m uc_intg_awol_valerion`; runtime settings are documented in `README.md`.
 
 Build the PyInstaller driver bundle like CI with `docker build --platform linux/arm64 --target driver --output dist .`. All Dockerfile stages share the `debian:bookworm-slim` base, whose glibc must stay compatible with the Remote firmware (glibc 2.38).
 

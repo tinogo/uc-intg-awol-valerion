@@ -29,10 +29,10 @@ async def _run() -> None:
         entity_classes=[
             AwolValerionMediaPlayer,
             AwolValerionRemote,
-            lambda device_config, dev: [
+            lambda _device_config, dev: [
                 AwolValerionSelect(dev, select_type) for select_type in SelectType
             ],
-            lambda device_config, dev: [
+            lambda _device_config, dev: [
                 AwolValerionSensor(dev, sensor_type) for sensor_type in SensorType
             ],
         ],
