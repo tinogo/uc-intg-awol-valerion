@@ -112,6 +112,13 @@ def _name_of(options: Mapping[str, str], code: str | None) -> str | None:
     return next((name for name, value in options.items() if value == code), None)
 
 
+def _first_two(raw: str | None) -> tuple[str | None, str | None]:
+    """Return the first two whitespace-separated values, or ``None`` for missing ones."""
+    values = raw.split() if raw is not None else []
+    padded = [*values[:2], None, None]
+    return padded[0], padded[1]
+
+
 class PJLinkError(Exception):
     """Raised for PJLink protocol-level failures (auth, ERR responses)."""
 
@@ -251,13 +258,7 @@ class PJLinkStatus:
     @property
     def fan_rpm_values(self) -> tuple[str | None, str | None]:
         """Return the first two fan RPM values from the raw fan speed reply."""
-        if self.fan_speed is None:
-            return None, None
-
-        values = self.fan_speed.split()
-        fan_1 = values[0] if len(values) > 0 else None
-        fan_2 = values[1] if len(values) > 1 else None
-        return fan_1, fan_2
+        return _first_two(self.fan_speed)
 
     @property
     def fan_speed_display(self) -> str | None:
@@ -270,13 +271,7 @@ class PJLinkStatus:
     @property
     def temperature_values(self) -> tuple[str | None, str | None]:
         """Return the first two temperature values from the raw temperature reply."""
-        if self.temperature is None:
-            return None, None
-
-        values = self.temperature.split()
-        temp_1 = values[0] if len(values) > 0 else None
-        temp_2 = values[1] if len(values) > 1 else None
-        return temp_1, temp_2
+        return _first_two(self.temperature)
 
     @property
     def temperature_display(self) -> str | None:
@@ -594,14 +589,13 @@ class PJLinkClient:
         raw_signal_info = await self._send_and_get_value_on_session(
             session, AwolValerionCommands.GET_SIGNAL_INFO
         )
-        if raw_signal_info is not None:
-            components = raw_signal_info.split(" ")
-            if len(components) == 6:
-                hdr = components[4] != "0"
-                color_space = components[1]
-                resolution = components[0]
-                return SignalInfo(hdr, color_space, resolution)
-        return None
+        if raw_signal_info is None:
+            return None
+        match raw_signal_info.split(" "):
+            case [resolution, color_space, _, _, hdr, _]:
+                return SignalInfo(hdr != "0", color_space, resolution)
+            case _:
+                return None
 
     async def send_raw(self, command: str) -> str:
         """Send a raw PJLink command string (e.g. ``%1INPT 32``) and return the reply.
