@@ -38,13 +38,6 @@ def package_files(*names: str) -> FilesShouldCondition:
     return project_files(str(PROJECT_ROOT)).in_path(modules(*names))
 
 
-# device.py imports `from uc_intg_awol_valerion import const`, which resolves to the
-# package __init__ (the composition root) and therefore creates a cycle.
-DEVICE_IMPORTS_PACKAGE = pytest.mark.xfail(
-    strict=True, reason="device.py imports const through the package __init__"
-)
-
-
 def test_every_module_is_assigned_to_a_layer() -> None:
     # Negative dependency rules pass silently for unmatched files, so make sure
     # every module is covered and every layer name refers to an existing file.
@@ -56,7 +49,6 @@ def test_every_module_is_assigned_to_a_layer() -> None:
     assert on_disk == set(ALL_MODULES)
 
 
-@DEVICE_IMPORTS_PACKAGE
 def test_package_has_no_cycles() -> None:
     assert_passes(
         project_files(str(PROJECT_ROOT))
@@ -86,7 +78,6 @@ def test_transport_only_depends_on_constants() -> None:
     )
 
 
-@DEVICE_IMPORTS_PACKAGE
 def test_device_does_not_depend_on_upper_layers() -> None:
     assert_passes(
         package_files(*DEVICE)
@@ -128,7 +119,6 @@ def test_setup_does_not_depend_on_runtime() -> None:
     )
 
 
-@DEVICE_IMPORTS_PACKAGE
 def test_only_entry_point_depends_on_composition_root() -> None:
     assert_passes(
         package_files(*(name for name in ALL_MODULES if name != "__main__"))

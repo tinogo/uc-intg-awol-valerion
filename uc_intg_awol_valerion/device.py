@@ -15,10 +15,7 @@ from typing import Any
 
 from ucapi_framework import PollingDevice
 
-from uc_intg_awol_valerion import const
-from uc_intg_awol_valerion.const import (
-    AwolValerionStates,
-)
+from uc_intg_awol_valerion.const import AwolValerionCommands, AwolValerionStates
 from uc_intg_awol_valerion.pjlink import (
     PJLinkAuthError,
     PJLinkClient,
@@ -79,13 +76,13 @@ class AwolValerionDevice(PollingDevice):
     def state(self) -> AwolValerionStates:
         """Return the current device state."""
         if not self.status.reachable:
-            return const.AwolValerionStates.UNAVAILABLE
+            return AwolValerionStates.UNAVAILABLE
         return self.status.power
 
     @property
     def power(self) -> bool:
         """Return the current power state."""
-        return self.status.power in (const.AwolValerionStates.ON,)
+        return self.status.power in (AwolValerionStates.ON,)
 
     async def establish_connection(self) -> Any:
         """Establish the initial connection to the projector."""
@@ -204,54 +201,54 @@ class AwolValerionDevice(PollingDevice):
 
     async def cursor_up(self) -> bool:
         """Move the cursor up in the projector's OSD."""
-        return await self.send_raw(const.AwolValerionCommands.SET_CURSOR_UP)
+        return await self.send_raw(AwolValerionCommands.SET_CURSOR_UP)
 
     async def cursor_down(self) -> bool:
         """Move the cursor down in the projector's OSD."""
-        return await self.send_raw(const.AwolValerionCommands.SET_CURSOR_DOWN)
+        return await self.send_raw(AwolValerionCommands.SET_CURSOR_DOWN)
 
     async def cursor_left(self) -> bool:
         """Move the cursor left in the projector's OSD."""
-        return await self.send_raw(const.AwolValerionCommands.SET_CURSOR_LEFT)
+        return await self.send_raw(AwolValerionCommands.SET_CURSOR_LEFT)
 
     async def cursor_right(self) -> bool:
         """Move the cursor right in the projector's OSD."""
-        return await self.send_raw(const.AwolValerionCommands.SET_CURSOR_RIGHT)
+        return await self.send_raw(AwolValerionCommands.SET_CURSOR_RIGHT)
 
     async def cursor_enter(self) -> bool:
         """Presses the OK key in the projector's OSD."""
-        return await self.send_raw(const.AwolValerionCommands.SET_CURSOR_OK)
+        return await self.send_raw(AwolValerionCommands.SET_CURSOR_OK)
 
     async def back(self) -> bool:
         """Presses the BACK key in the projector's OSD."""
-        return await self.send_raw(const.AwolValerionCommands.SET_RETURN)
+        return await self.send_raw(AwolValerionCommands.SET_RETURN)
 
     async def home(self) -> bool:
         """Show the home screen of the projector."""
-        return await self.send_raw(const.AwolValerionCommands.SET_HOME)
+        return await self.send_raw(AwolValerionCommands.SET_HOME)
 
     async def menu(self) -> bool:
         """Show the menu of the projector."""
-        return await self.send_raw(const.AwolValerionCommands.SET_MENU)
+        return await self.send_raw(AwolValerionCommands.SET_MENU)
 
     async def settings(self) -> bool:
         """Show the settings of the projector."""
-        return await self.send_raw(const.AwolValerionCommands.SET_SETTINGS)
+        return await self.send_raw(AwolValerionCommands.SET_SETTINGS)
 
     async def volume_up(self) -> bool:
         """Increase the projector's volume."""
-        return await self.send_raw(const.AwolValerionCommands.SET_VOLUME_UP)
+        return await self.send_raw(AwolValerionCommands.SET_VOLUME_UP)
 
     async def volume_down(self) -> bool:
         """Decrease the projector's volume."""
-        return await self.send_raw(const.AwolValerionCommands.SET_VOLUME_DOWN)
+        return await self.send_raw(AwolValerionCommands.SET_VOLUME_DOWN)
 
     async def volume_x(self, volume: int) -> bool:
         """Set the projector's volume to a specific level."""
         sanitized_volume = max(MIN_VOLUME, min(MAX_VOLUME, int(volume)))
 
         return await self.send_raw(
-            const.AwolValerionCommands.SET_VOLUME_X_FORMAT.format(sanitized_volume)
+            AwolValerionCommands.SET_VOLUME_X_FORMAT.format(sanitized_volume)
         )
 
     async def send_raw(self, command: str) -> bool:
