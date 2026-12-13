@@ -226,6 +226,16 @@ def test_reading_a_closed_connection_raises() -> None:
         asyncio.run(read())
 
 
+def test_closing_a_session_suppresses_errors() -> None:
+    writer = MagicMock()
+    writer.wait_closed = AsyncMock(side_effect=ConnectionResetError("reset"))
+    session = PJLinkClient._Session(reader=MagicMock(), writer=writer)
+
+    asyncio.run(PJLinkClient("127.0.0.1", 4352, "")._close_session(session))
+
+    writer.close.assert_called_once_with()
+
+
 def test_send_raw_returns_the_reply() -> None:
     projector = FakeProjector({"%3RCNC 4": "%3RCNC=OK"})
 

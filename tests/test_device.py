@@ -69,6 +69,25 @@ def test_device_creates_the_client_from_its_configuration(
     assert device._client is client_class.return_value
 
 
+def test_device_passes_its_collaborators_to_the_framework() -> None:
+    config = AwolValerionConfig(
+        identifier="valerion", name="Valerion", address="127.0.0.1", port=4352
+    )
+    config_manager = MagicMock()
+    driver = MagicMock()
+    loop = asyncio.new_event_loop()
+
+    try:
+        device = device_module.AwolValerionDevice(
+            config, loop=loop, config_manager=config_manager, driver=driver
+        )
+    finally:
+        loop.close()
+
+    assert device._config_manager is config_manager
+    assert device.driver is driver
+
+
 def test_log_id_falls_back_to_the_identifier(projector: DeviceUnderTest) -> None:
     projector.device._device_config.name = ""
 
