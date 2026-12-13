@@ -6,6 +6,8 @@ from uc_intg_awol_valerion.const import AwolValerionStates
 from uc_intg_awol_valerion.pjlink import (
     EBL_LIST_AETHERION,
     EBL_LIST_VALERION,
+    GAMMA_LIST,
+    SDR_GAMMA_LIST,
     PJLinkIdentity,
     PJLinkStatus,
     SignalInfo,
@@ -185,6 +187,10 @@ def test_sdr_gamma_modes_are_only_allowed_for_sdr(
     signal_info: SignalInfo | None, allowed: list[str]
 ) -> None:
     assert PJLinkStatus(signal_info=signal_info).allowed_gamma_list == allowed
+
+
+def test_sdr_gamma_modes_are_gamma_modes() -> None:
+    assert set(SDR_GAMMA_LIST) <= set(GAMMA_LIST)
 
 
 @pytest.mark.parametrize(

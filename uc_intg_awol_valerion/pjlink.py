@@ -93,6 +93,9 @@ GAMMA_LIST: Mapping[str, str] = MappingProxyType(
     }
 )
 
+# SMTP2084 (PQ) and HLG are HDR transfer functions; only these apply to SDR content.
+SDR_GAMMA_LIST = ("2.0", "2.2", "2.4", "BT1886")
+
 MOTION_ENHANCEMENT_LIST: Mapping[str, str] = MappingProxyType(
     {
         "Off": "0",
@@ -247,7 +250,7 @@ class PJLinkStatus:
     def allowed_gamma_list(self) -> list[str]:
         """Return the list of allowed gamma modes based on the current signal info."""
         if self.signal_info and self.signal_info.hdr is False:
-            return list(self.gamma_list.keys())[:4]
+            return list(SDR_GAMMA_LIST)
         return []
 
     @property
