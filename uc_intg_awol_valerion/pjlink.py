@@ -456,7 +456,7 @@ class PJLinkClient:
         return value is None or value.upper().startswith("ERR")
 
     # -- high-level queries -------------------------------------------------
-    async def test(self) -> bool:
+    async def is_reachable(self) -> bool:
         """Return True if the projector answers a power query (validates setup)."""
         return (
             await self._send_and_get_value(AwolValerionCommands.GET_POWER) is not None

@@ -19,7 +19,7 @@ VALID_INPUT = {"address": " 192.168.1.20 ", "port": 4352, "password": "secret"}
 def client(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Replace the PJLink client of the setup module and return its instance."""
     instance = MagicMock()
-    instance.test = AsyncMock(return_value=True)
+    instance.is_reachable = AsyncMock(return_value=True)
     instance.get_identity = AsyncMock(return_value=PJLinkIdentity(product="Valerion"))
     client_class = MagicMock(return_value=instance)
     monkeypatch.setattr(setup, "PJLinkClient", client_class)
@@ -76,7 +76,7 @@ def test_non_numeric_port_raises() -> None:
 
 @pytest.mark.parametrize("reachable", [True, False])
 def test_valid_input_creates_the_config(client: MagicMock, reachable: bool) -> None:
-    client.test.return_value = reachable
+    client.is_reachable.return_value = reachable
 
     result = query_device(VALID_INPUT)
 
@@ -88,7 +88,7 @@ def test_valid_input_creates_the_config(client: MagicMock, reachable: bool) -> N
         password="secret",
     )
     client.client_class.assert_called_once_with("192.168.1.20", 4352, "secret")
-    client.test.assert_awaited_once_with()
+    client.is_reachable.assert_awaited_once_with()
     assert client.get_identity.await_count == (1 if reachable else 0)
 
 
@@ -111,7 +111,7 @@ def test_port_and_password_are_normalized(client: MagicMock) -> None:
         (RuntimeError("boom"), IntegrationSetupError.CONNECTION_REFUSED),
     ],
 )
-@pytest.mark.parametrize("failing_call", ["test", "get_identity"])
+@pytest.mark.parametrize("failing_call", ["is_reachable", "get_identity"])
 def test_connection_errors_are_reported(
     client: MagicMock,
     error: Exception,

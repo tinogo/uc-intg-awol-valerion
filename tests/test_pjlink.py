@@ -155,10 +155,12 @@ def test_get_power_maps_the_reply(reply: str, state: AwolValerionStates) -> None
     ("reply", "reachable"),
     [("%1POWR=0", True), ("%1POWR=9", True), ("%1POWR=ERR3", False)],
 )
-def test_test_checks_the_power_reply(reply: str, reachable: bool) -> None:
+def test_reachability_is_checked_with_a_power_query(
+    reply: str, reachable: bool
+) -> None:
     projector = FakeProjector({"%1POWR ?": reply})
 
-    assert run_with(projector, lambda client: client.test()) is reachable
+    assert run_with(projector, lambda client: client.is_reachable()) is reachable
 
 
 def test_each_command_uses_its_own_connection() -> None:
