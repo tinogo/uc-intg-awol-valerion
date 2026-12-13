@@ -13,8 +13,9 @@ import asyncio
 import logging
 from typing import Any
 
-from ucapi_framework import PollingDevice
+from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, PollingDevice
 
+from uc_intg_awol_valerion.config import AwolValerionConfig
 from uc_intg_awol_valerion.const import AwolValerionCommands, AwolValerionStates
 from uc_intg_awol_valerion.pjlink import (
     PJLinkAuthError,
@@ -37,9 +38,24 @@ class AwolValerionDevice(PollingDevice):
     # power on/off transitions and answer slowly while warming up).
     FAIL_THRESHOLD = 3
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    # Seconds between two polls of the projector state.
+    POLL_INTERVAL = 5
+
+    def __init__(
+        self,
+        device_config: AwolValerionConfig,
+        loop: asyncio.AbstractEventLoop | None = None,
+        config_manager: BaseConfigManager | None = None,
+        driver: BaseIntegrationDriver | None = None,
+    ) -> None:
         """Initialize the device."""
-        super().__init__(*args, **kwargs)
+        super().__init__(
+            device_config,
+            loop,
+            poll_interval=self.POLL_INTERVAL,
+            config_manager=config_manager,
+            driver=driver,
+        )
         self._connect_lock = asyncio.Lock()
         self._client = PJLinkClient(
             self.device_config.address,
@@ -49,7 +65,6 @@ class AwolValerionDevice(PollingDevice):
         self.status = PJLinkStatus()
         self.identity = PJLinkIdentity()
         self._identity_loaded = False
-        self._poll_interval = 5
         self._fail_count = 0
 
     @property
