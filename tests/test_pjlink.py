@@ -190,6 +190,30 @@ def test_commands_are_sent(method: str, args: tuple, command: str) -> None:
     assert projector.received == [command]
 
 
+@pytest.mark.parametrize(
+    ("chunks", "eof", "line"),
+    [
+        ([b"%1POWR=1\r"], False, "%1POWR=1"),
+        ([b"%1PO", b"WR=1\r"], False, "%1POWR=1"),
+        ([b"%1POWR=1\r%1AVMT=30\r"], False, "%1POWR=1"),
+        ([b"%1POWR=1"], True, "%1POWR=1"),
+        ([], True, ""),
+    ],
+)
+def test_lines_are_read_up_to_the_carriage_return(
+    chunks: list[bytes], eof: bool, line: str
+) -> None:
+    async def read() -> str:
+        reader = asyncio.StreamReader()
+        for chunk in chunks:
+            reader.feed_data(chunk)
+        if eof:
+            reader.feed_eof()
+        return await PJLinkClient._read_line(reader)
+
+    assert asyncio.run(read()) == line
+
+
 def test_send_raw_returns_the_reply() -> None:
     projector = FakeProjector({"%3RCNC 4": "%3RCNC=OK"})
 

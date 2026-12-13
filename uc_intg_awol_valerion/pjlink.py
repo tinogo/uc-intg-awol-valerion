@@ -353,11 +353,7 @@ class PJLinkClient:
             asyncio.open_connection(self._host, self._port), timeout=_TIMEOUT
         )
         try:
-            greeting = (
-                (await asyncio.wait_for(reader.read(64), timeout=_TIMEOUT))
-                .decode("utf-8", errors="replace")
-                .strip()
-            )
+            greeting = await self._read_line(reader)
 
             if greeting.startswith("PJLINK 1"):
                 parts = greeting.split(" ")
@@ -371,8 +367,7 @@ class PJLinkClient:
 
                 writer.write(f"{digest}\r".encode())
                 await writer.drain()
-                raw = await asyncio.wait_for(reader.read(256), timeout=_TIMEOUT)
-                response = raw.decode("utf-8", errors="replace").strip()
+                response = await self._read_line(reader)
                 if "PJLINK ERRA" in response:
                     raise PJLinkAuthError("Invalid PJLink password")
             elif greeting.startswith("PJLINK ERRA"):
@@ -396,8 +391,7 @@ class PJLinkClient:
         _LOG.debug("[%s] Sending: %s", self._host, command)
         session.writer.write(f"{command}\r".encode())
         await session.writer.drain()
-        raw = await asyncio.wait_for(session.reader.read(256), timeout=_TIMEOUT)
-        response = raw.decode("utf-8", errors="replace").strip()
+        response = await self._read_line(session.reader)
         _LOG.debug("[%s] Received: %s", self._host, response)
         if "PJLINK ERRA" in response:
             raise PJLinkAuthError("Invalid PJLink password")
@@ -412,6 +406,15 @@ class PJLinkClient:
         if self._is_err(value):
             return None
         return value
+
+    @staticmethod
+    async def _read_line(reader: asyncio.StreamReader) -> str:
+        """Read one carriage-return terminated line, or what arrived before EOF."""
+        try:
+            raw = await asyncio.wait_for(reader.readuntil(b"\r"), timeout=_TIMEOUT)
+        except asyncio.IncompleteReadError as err:
+            raw = err.partial
+        return raw.decode("utf-8", errors="replace").strip()
 
     @staticmethod
     def _value(response: str) -> str | None:
