@@ -1,5 +1,3 @@
-# pylint: disable=too-many-lines
-
 """
 Device Communication Module.
 
