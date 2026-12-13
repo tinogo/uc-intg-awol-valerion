@@ -3,7 +3,7 @@
 FROM debian:bookworm-slim AS base
 
 # Separate stage so Dependabot can bump the uv image tag
-FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 
 FROM base AS python
 COPY --from=uv /uv /bin/
