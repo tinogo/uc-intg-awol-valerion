@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import hashlib
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from uc_intg_awol_valerion.const import (
@@ -49,6 +50,11 @@ EBL_LIST_VALERION: dict[str, str] = {
 EBL_LIST_AETHERION: dict[str, str] = {"Off": "0", "On": "4"}
 
 _TIMEOUT = 4.0
+
+
+def _name_of(options: Mapping[str, str], code: str | None) -> str | None:
+    """Return the name of the option with the given code, or ``None`` if unknown."""
+    return next((name for name, value in options.items() if value == code), None)
 
 
 class PJLinkError(Exception):
@@ -165,71 +171,27 @@ class PJLinkStatus:
     @property
     def input(self) -> str | None:
         """Return the current pretty printed source."""
-        if self.input_id is None:
-            return None
-
-        try:
-            return list(self.input_list.keys())[
-                list(self.input_list.values()).index(self.input_id)
-            ]
-        except ValueError:
-            return None
+        return _name_of(self.input_list, self.input_id)
 
     @property
     def aspect_ratio(self) -> str | None:
         """Return the current pretty printed aspect ratio."""
-        if self.aspect_ratio_id is None:
-            return None
-
-        try:
-            return list(self.aspect_ratio_list.keys())[
-                list(self.aspect_ratio_list.values()).index(self.aspect_ratio_id)
-            ]
-        except ValueError:
-            return None
+        return _name_of(self.aspect_ratio_list, self.aspect_ratio_id)
 
     @property
     def color_temperature(self) -> str | None:
         """Return the current pretty printed color temperature."""
-        if self.color_temperature_id is None:
-            return None
-
-        try:
-            return list(self.color_temperature_list.keys())[
-                list(self.color_temperature_list.values()).index(
-                    self.color_temperature_id
-                )
-            ]
-        except ValueError:
-            return None
+        return _name_of(self.color_temperature_list, self.color_temperature_id)
 
     @property
     def ebl(self) -> str | None:
         """Return the current pretty printed EBL mode."""
-        if self.ebl_id is None:
-            return None
-
-        try:
-            return list(self.ebl_list.keys())[
-                list(self.ebl_list.values()).index(self.ebl_id)
-            ]
-        except ValueError:
-            return None
+        return _name_of(self.ebl_list, self.ebl_id)
 
     @property
     def dynamic_tone_mapping(self) -> str | None:
         """Return the current pretty printed dynamic tone mapping mode."""
-        if self.dynamic_tone_mapping_id is None:
-            return None
-
-        try:
-            return list(self.dynamic_tone_mapping_list.keys())[
-                list(self.dynamic_tone_mapping_list.values()).index(
-                    self.dynamic_tone_mapping_id
-                )
-            ]
-        except ValueError:
-            return None
+        return _name_of(self.dynamic_tone_mapping_list, self.dynamic_tone_mapping_id)
 
     @property
     def allowed_dynamic_tone_mapping_list(self) -> list[str]:
@@ -241,15 +203,7 @@ class PJLinkStatus:
     @property
     def gamma(self) -> str | None:
         """Return the current pretty printed Gamma mode."""
-        if self.gamma_id is None:
-            return None
-
-        try:
-            return list(self.gamma_list.keys())[
-                list(self.gamma_list.values()).index(self.gamma_id)
-            ]
-        except ValueError:
-            return None
+        return _name_of(self.gamma_list, self.gamma_id)
 
     @property
     def allowed_gamma_list(self) -> list[str]:
@@ -261,17 +215,7 @@ class PJLinkStatus:
     @property
     def motion_enhancement(self) -> str | None:
         """Return the current pretty printed motion enhancement mode."""
-        if self.motion_enhancement_id is None:
-            return None
-
-        try:
-            return list(self.motion_enhancement_list.keys())[
-                list(self.motion_enhancement_list.values()).index(
-                    self.motion_enhancement_id
-                )
-            ]
-        except ValueError:
-            return None
+        return _name_of(self.motion_enhancement_list, self.motion_enhancement_id)
 
     @property
     def fan_rpm_values(self) -> tuple[str | None, str | None]:
