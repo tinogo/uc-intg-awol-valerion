@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+import logging
 import socket
 from collections.abc import Awaitable, Callable
 from unittest.mock import AsyncMock, MagicMock
@@ -562,10 +563,15 @@ def test_poll_parses_the_signal_info(
     assert run_with(projector, lambda client: client.poll()).signal_info == signal_info
 
 
-def test_poll_keeps_the_values_read_before_the_connection_dropped() -> None:
+def test_poll_keeps_the_values_read_before_the_connection_dropped(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     projector = FakeProjector(ON_RESPONSES, close_after=4)
 
-    status = run_with(projector, lambda client: client.poll())
+    with caplog.at_level(logging.DEBUG, logger=pjlink.__name__):
+        status = run_with(projector, lambda client: client.poll())
+
+    assert "Poll aborted" in caplog.text
 
     assert status.reachable is True
     assert status.power is AwolValerionStates.ON

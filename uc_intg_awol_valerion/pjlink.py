@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import hashlib
 import logging
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
@@ -120,6 +121,27 @@ def _first_two(raw: str | None) -> tuple[str | None, str | None]:
     values = raw.split() if raw is not None else []
     padded = [*values[:2], None, None]
     return padded[0], padded[1]
+
+
+def _power_state(value: str | None) -> AwolValerionStates:
+    """Map a power reply value to the projector state."""
+    return PJLINK_POWER.get(value, AwolValerionStates.UNAVAILABLE)
+
+
+def _parse_picture_mode_list(value: str | None) -> list[str]:
+    """Split the comma-separated picture mode reply."""
+    return value.split(",") if value is not None else []
+
+
+def _parse_signal_info(value: str | None) -> SignalInfo | None:
+    """Parse the signal info reply ``<resolution> <color space> _ _ <hdr> _``."""
+    if value is None:
+        return None
+    match value.split(" "):
+        case [resolution, color_space, _, _, hdr, _]:
+            return SignalInfo(hdr != "0", color_space, resolution)
+        case _:
+            return None
 
 
 class PJLinkError(Exception):
@@ -439,10 +461,9 @@ class PJLinkClient:
 
     async def get_power(self) -> AwolValerionStates:
         """Return the projector's current power state."""
-        value = await self._send_and_get_value(AwolValerionCommands.GET_POWER)
-        if value is None:
-            return AwolValerionStates.UNAVAILABLE
-        return PJLINK_POWER.get(value, AwolValerionStates.UNAVAILABLE)
+        return _power_state(
+            await self._send_and_get_value(AwolValerionCommands.GET_POWER)
+        )
 
     async def poll(self) -> PJLinkStatus:
         """Fetch a full dynamic snapshot; sets ``reachable`` on TCP success."""
@@ -457,105 +478,77 @@ class PJLinkClient:
                 _LOG.debug("[%s] PJLink unreachable: %s", self._host, err)
                 return status
 
+            query = functools.partial(self._send_and_get_value_on_session, session)
             try:
-                power_value = await self._send_and_get_value_on_session(
-                    session, AwolValerionCommands.GET_POWER
-                )
-                if power_value is None:
-                    status.power = AwolValerionStates.UNAVAILABLE
-                else:
-                    status.power = PJLINK_POWER.get(
-                        power_value, AwolValerionStates.UNAVAILABLE
-                    )
+                status.power = _power_state(await query(AwolValerionCommands.GET_POWER))
                 status.reachable = status.power != AwolValerionStates.UNAVAILABLE
-
                 if status.power in (AwolValerionStates.ON, AwolValerionStates.UNKNOWN):
-                    status.input_id = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_INPUT
-                    )
-                    status.muted = (
-                        await self._send_and_get_value_on_session(
-                            session, AwolValerionCommands.GET_AVMUTE
-                        )
-                        in AVMUTE_MUTED
-                    )
-                    volume_value = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_VOLUME
-                    )
-                    status.volume = 0 if volume_value is None else int(volume_value)
-                    status.input_resolution = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_INPUT_RESOLUTION
-                    )
-                    status.aspect_ratio_id = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_ASPECT_RATIO
-                    )
-                    status.color_temperature_id = (
-                        await self._send_and_get_value_on_session(
-                            session, AwolValerionCommands.GET_COLOR_TEMPERATURE
-                        )
-                    )
-                    status.dynamic_tone_mapping_id = (
-                        await self._send_and_get_value_on_session(
-                            session, AwolValerionCommands.GET_DYNAMIC_TONE_MAPPING
-                        )
-                    )
-                    status.ebl_id = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_EBL
-                    )
-                    status.fan_speed = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_FAN_SPEED
-                    )
-                    status.gamma_id = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_GAMMA
-                    )
-                    status.laser_luminance = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_LASER_LUMINANCE
-                    )
-                    status.motion_enhancement_id = (
-                        await self._send_and_get_value_on_session(
-                            session, AwolValerionCommands.GET_MOTION_ENHANCEMENT
-                        )
-                    )
-                    status.picture_mode = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_PICTURE_MODE
-                    )
-                    status.signal_info = await self._get_signal_info_on_session(session)
-                    status.temperature = await self._send_and_get_value_on_session(
-                        session, AwolValerionCommands.GET_TEMPERATURE
-                    )
-                    status.picture_mode_list = (
-                        await self._get_picture_mode_list_on_session(session)
-                    )
+                    await self._read_details(query, status)
             except PJLinkAuthError:
                 raise
-            except TimeoutError, OSError, PJLinkError:
-                pass
+            except (TimeoutError, OSError, PJLinkError) as err:
+                # Keep the values read so far; the next poll reads them all again.
+                _LOG.debug("[%s] Poll aborted: %s", self._host, err)
             finally:
                 await self._close_session(session)
         return status
+
+    @staticmethod
+    async def _read_details(
+        query: Callable[[str], Awaitable[str | None]], status: PJLinkStatus
+    ) -> None:
+        """Read the state that the projector only reports while it is on."""
+        status.input_id = await query(AwolValerionCommands.GET_INPUT)
+        status.muted = await query(AwolValerionCommands.GET_AVMUTE) in AVMUTE_MUTED
+        volume = await query(AwolValerionCommands.GET_VOLUME)
+        status.volume = 0 if volume is None else int(volume)
+        status.input_resolution = await query(AwolValerionCommands.GET_INPUT_RESOLUTION)
+        status.aspect_ratio_id = await query(AwolValerionCommands.GET_ASPECT_RATIO)
+        status.color_temperature_id = await query(
+            AwolValerionCommands.GET_COLOR_TEMPERATURE
+        )
+        status.dynamic_tone_mapping_id = await query(
+            AwolValerionCommands.GET_DYNAMIC_TONE_MAPPING
+        )
+        status.ebl_id = await query(AwolValerionCommands.GET_EBL)
+        status.fan_speed = await query(AwolValerionCommands.GET_FAN_SPEED)
+        status.gamma_id = await query(AwolValerionCommands.GET_GAMMA)
+        status.laser_luminance = await query(AwolValerionCommands.GET_LASER_LUMINANCE)
+        status.motion_enhancement_id = await query(
+            AwolValerionCommands.GET_MOTION_ENHANCEMENT
+        )
+        status.picture_mode = await query(AwolValerionCommands.GET_PICTURE_MODE)
+        status.signal_info = _parse_signal_info(
+            await query(AwolValerionCommands.GET_SIGNAL_INFO)
+        )
+        status.temperature = await query(AwolValerionCommands.GET_TEMPERATURE)
+        status.picture_mode_list = _parse_picture_mode_list(
+            await query(AwolValerionCommands.GET_PICTURE_MODE_LIST)
+        )
 
     async def get_identity(self) -> PJLinkIdentity:
         """Query the static device information (name, model, inputs...)."""
         identity = PJLinkIdentity()
         async with self._lock:
             session = await self._open_session()
+            query = functools.partial(self._send_and_get_value_on_session, session)
             try:
-
-                async def _q(command: str) -> str:
-                    value = await self._send_and_get_value_on_session(session, command)
-                    return "" if value is None else value
-
-                identity.name = await _q(AwolValerionCommands.GET_NAME)
-                identity.manufacturer = await _q(AwolValerionCommands.GET_MANUFACTURER)
-                identity.product = await _q(AwolValerionCommands.GET_PRODUCT)
-                identity.other_info = await _q(AwolValerionCommands.GET_OTHER_INFO)
-                identity.sw_version = await _q(AwolValerionCommands.GET_SW_VERSION)
-                identity.rec_resolution = await _q(
-                    AwolValerionCommands.GET_REC_RESOLUTION
+                identity.name = await query(AwolValerionCommands.GET_NAME) or ""
+                identity.manufacturer = (
+                    await query(AwolValerionCommands.GET_MANUFACTURER) or ""
                 )
-                identity.input_ids = (
-                    await _q(AwolValerionCommands.GET_INPUT_LIST)
-                ).split()
+                identity.product = await query(AwolValerionCommands.GET_PRODUCT) or ""
+                identity.other_info = (
+                    await query(AwolValerionCommands.GET_OTHER_INFO) or ""
+                )
+                identity.sw_version = (
+                    await query(AwolValerionCommands.GET_SW_VERSION) or ""
+                )
+                identity.rec_resolution = (
+                    await query(AwolValerionCommands.GET_REC_RESOLUTION) or ""
+                )
+                input_list = await query(AwolValerionCommands.GET_INPUT_LIST)
+                identity.input_ids = input_list.split() if input_list else []
             finally:
                 await self._close_session(session)
 
@@ -582,26 +575,6 @@ class PJLinkClient:
             if muted
             else AwolValerionCommands.SET_MUTE_OFF
         )
-
-    async def _get_picture_mode_list_on_session(self, session: _Session) -> list[str]:
-        picture_modes = await self._send_and_get_value_on_session(
-            session, AwolValerionCommands.GET_PICTURE_MODE_LIST
-        )
-        if picture_modes is not None:
-            return picture_modes.split(",")
-        return []
-
-    async def _get_signal_info_on_session(self, session: _Session) -> SignalInfo | None:
-        raw_signal_info = await self._send_and_get_value_on_session(
-            session, AwolValerionCommands.GET_SIGNAL_INFO
-        )
-        if raw_signal_info is None:
-            return None
-        match raw_signal_info.split(" "):
-            case [resolution, color_space, _, _, hdr, _]:
-                return SignalInfo(hdr != "0", color_space, resolution)
-            case _:
-                return None
 
     async def send_raw(self, command: str) -> str:
         """Send a raw PJLink command string (e.g. ``%1INPT 32``) and return the reply.
