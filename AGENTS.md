@@ -31,7 +31,7 @@ Build the PyInstaller driver bundle like CI with `docker build --platform linux/
 
 `uc_intg_awol_valerion/__init__.py` assembles a `BaseIntegrationDriver` with the device class, entity classes, configuration manager, and setup flow. Each configured projector becomes an `AwolValerionDevice` (`device.py`), which owns the current `PJLinkStatus` and `PJLinkIdentity`, polls every five seconds, and publishes updates to its subscribed entities.
 
-`pjlink.py` implements the asynchronous TCP/PJLink protocol, authentication, response parsing, and status snapshots. Device command methods translate integration actions into PJLink calls, refresh state, and return success status. Entities (`media_player.py`, `remote.py`, `select.py`, and `sensor.py`) translate UC API commands and attributes to/from the device model. The setup flow (`setup.py`) validates user configuration and tests connectivity; `config.py` defines the persisted device configuration.
+`pjlink.py` implements the asynchronous TCP/PJLink protocol, authentication, response parsing, and status snapshots. Device command methods translate integration actions into PJLink calls, refresh state, and return success status. Entities in the `entities/` subpackage (`media_player.py`, `remote.py`, `select.py`, and `sensor.py`) translate UC API commands and attributes to/from the device model. The setup flow (`setup.py`) validates user configuration and tests connectivity; `config.py` defines the persisted device configuration.
 
 ## Repository-specific patterns
 

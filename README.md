@@ -124,11 +124,12 @@ The major changes found in each new release are listed in the [changelog](https:
 │   ├── config.py            # device configuration dataclass
 │   ├── const.py             # Constants
 │   ├── device.py            # Device communication and state management
-│   ├── media_player.py      # Media player entity
+│   ├── entities/            # Unfolded Circle entities
+│   │   ├── media_player.py  # Media player entity
+│   │   ├── remote.py        # Remote entity
+│   │   ├── select.py        # Select entity
+│   │   └── sensor.py        # Sensor entity
 │   ├── pjlink.py            # The basic PJLink-client communicating with the AWOL Valerion projectors
-│   ├── remote.py            # Remote entity
-│   ├── select.py            # Select entity
-│   ├── sensor.py            # Sensor entity
 │   └── setup.py             # Setup flow and user configuration
 ├── config/                  # Runtime configuration storage
 ├── Dockerfile               # Container image and driver build configuration

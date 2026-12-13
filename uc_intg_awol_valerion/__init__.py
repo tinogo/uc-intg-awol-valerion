@@ -13,10 +13,10 @@ from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config
 
 from uc_intg_awol_valerion.config import AwolValerionConfig
 from uc_intg_awol_valerion.device import AwolValerionDevice
-from uc_intg_awol_valerion.media_player import AwolValerionMediaPlayer
-from uc_intg_awol_valerion.remote import AwolValerionRemote
-from uc_intg_awol_valerion.select import AwolValerionSelect, SelectType
-from uc_intg_awol_valerion.sensor import AwolValerionSensor, SensorType
+from uc_intg_awol_valerion.entities.media_player import AwolValerionMediaPlayer
+from uc_intg_awol_valerion.entities.remote import AwolValerionRemote
+from uc_intg_awol_valerion.entities.select import AwolValerionSelect, SelectType
+from uc_intg_awol_valerion.entities.sensor import AwolValerionSensor, SensorType
 from uc_intg_awol_valerion.setup import AwolValerionSetupFlow
 
 
