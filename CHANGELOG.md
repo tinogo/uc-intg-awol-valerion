@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.6.3](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.2...v1.6.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* log unexpected errors with tracebacks and report them as server errors ([5b8013d](https://github.com/tinogo/uc-intg-awol-valerion/commit/5b8013dacba560905596558ff7f78a7636c2ae94))
+
+
+### Miscellaneous
+
+* add tests and apply a best-practices review ([#87](https://github.com/tinogo/uc-intg-awol-valerion/issues/87)) ([c4c0198](https://github.com/tinogo/uc-intg-awol-valerion/commit/c4c0198829bdd4de5c4a7aaaccad181d674f47a5))
+* enable stricter Ruff lint rules ([5dee582](https://github.com/tinogo/uc-intg-awol-valerion/commit/5dee582f37cc61b4bc27e74f7c3bda121ca73a9b))
+* fix linter findings in the pre-commit hook ([cf3135c](https://github.com/tinogo/uc-intg-awol-valerion/commit/cf3135cff044db60514a232e5b2ae8dc6c55f4f7))
+* introduce ty as a static type checker ([f356887](https://github.com/tinogo/uc-intg-awol-valerion/commit/f3568876a3bed1ca729f6fc1b7657e73523c4fcc))
+* make more conventional commit prefixes visible in the changelog ([4b4c522](https://github.com/tinogo/uc-intg-awol-valerion/commit/4b4c52209e3a4a0d7e30e1adcd47f399c73e0e53))
+* move the entities into the dedicated subfolder ([4315759](https://github.com/tinogo/uc-intg-awol-valerion/commit/431575927d2bf78e275ac8fcfbd922c5bd8cdc80))
+* strip asserts and docstrings from the driver bundle ([2d04628](https://github.com/tinogo/uc-intg-awol-valerion/commit/2d046286de2f9b5c421697c02c56f1ea0c8657f3))
+
 ## [1.6.2](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.1...v1.6.2) (2026-12-12)
 
 
