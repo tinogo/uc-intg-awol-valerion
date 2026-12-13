@@ -35,7 +35,29 @@ exclude-newer = "3 days"
 exclude-newer-package = { ucapi = false, ucapi-framework = false }
 
 [tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # Pyflakes
+    "I",  # isort
+    "UP",  # pyupgrade
+    "B",  # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "PIE",  # flake8-pie
+    "RET",  # flake8-return
+    "PTH",  # flake8-use-pathlib
+    "ANN",  # flake8-annotations
+    "ASYNC",  # flake8-async
+    "LOG",  # flake8-logging
+    "G",  # flake8-logging-format
+    "S",  # flake8-bandit
+    "BLE",  # flake8-blind-except
+    "RUF",  # Ruff-specific rules
+]
 ignore = [
+    "ANN401",  # any-type: framework callbacks are typed with Any
     "BLE001",  # blind-except
+    "E501",  # line-too-long: handled by the formatter
     "S110",  # try-except-pass
 ]

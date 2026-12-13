@@ -127,7 +127,7 @@ class AwolValerionSelect(Select, Entity):
         self,
         device: AwolValerionDevice,
         select_type: SelectType,
-    ):
+    ) -> None:
         """Initialize the select entity."""
         self._device = device
         select_config = self._get_select_config(select_type, device)

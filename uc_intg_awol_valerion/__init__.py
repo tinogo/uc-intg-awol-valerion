@@ -20,7 +20,7 @@ from uc_intg_awol_valerion.sensor import AwolValerionSensor, SensorType
 from uc_intg_awol_valerion.setup import AwolValerionSetupFlow
 
 
-async def _run():
+async def _run() -> None:
     """Start the Remote Two/3 integration driver."""
     BaseIntegrationDriver.configure_logging()
 
@@ -55,6 +55,6 @@ async def _run():
         await driver.shutdown()
 
 
-def main():
+def main() -> None:
     """Start the entry point in a synchronous fashion."""
     asyncio.run(_run())

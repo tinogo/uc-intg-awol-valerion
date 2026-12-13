@@ -40,7 +40,9 @@ class AwolValerionRemote(Remote, Entity):
     This class handles all Remote commands and maintains the entity state.
     """
 
-    def __init__(self, device_config: AwolValerionConfig, device: AwolValerionDevice):
+    def __init__(
+        self, device_config: AwolValerionConfig, device: AwolValerionDevice
+    ) -> None:
         """
         Initialize the remote entity.
 

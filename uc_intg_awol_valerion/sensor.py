@@ -153,7 +153,7 @@ SENSOR_CONFIGS: dict[SensorType, SensorConfig] = {
 class AwolValerionSensor(Sensor, Entity):
     """Sensor for the AWOL Valerion projectors."""
 
-    def __init__(self, device: AwolValerionDevice, sensor_type: SensorType):
+    def __init__(self, device: AwolValerionDevice, sensor_type: SensorType) -> None:
         """Initialize the sensor entity."""
         self._device = device
         sensor_config = self._get_sensor_config(sensor_type, device)

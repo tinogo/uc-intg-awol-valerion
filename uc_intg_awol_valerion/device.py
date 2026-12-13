@@ -40,7 +40,7 @@ class AwolValerionDevice(PollingDevice):
     # power on/off transitions and answer slowly while warming up).
     FAIL_THRESHOLD = 3
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Initialize the device."""
         super().__init__(*args, **kwargs)
         self._connect_lock = asyncio.Lock()

@@ -40,7 +40,9 @@ class AwolValerionMediaPlayer(MediaPlayer, Entity):
     This class handles all media player commands and maintains the entity state.
     """
 
-    def __init__(self, device_config: AwolValerionConfig, device: AwolValerionDevice):
+    def __init__(
+        self, device_config: AwolValerionConfig, device: AwolValerionDevice
+    ) -> None:
         """
         Initialize the media player entity.
 

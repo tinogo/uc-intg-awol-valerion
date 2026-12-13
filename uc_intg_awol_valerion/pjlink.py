@@ -8,6 +8,7 @@ and parses the AWOL Valerion responses.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import logging
 from dataclasses import dataclass, field
@@ -392,7 +393,8 @@ class PJLinkClient:
                 if len(parts) < 3:
                     raise PJLinkError("Malformed authentication challenge")
                 seed = parts[2].strip()
-                digest = hashlib.md5(
+                # PJLink class 1 authentication mandates MD5
+                digest = hashlib.md5(  # noqa: S324
                     (self._password + seed).encode("utf-8")
                 ).hexdigest()
 
@@ -408,19 +410,15 @@ class PJLinkClient:
             return PJLinkClient._Session(reader=reader, writer=writer)
         except Exception:
             writer.close()
-            try:
+            with contextlib.suppress(Exception):
                 await writer.wait_closed()
-            except Exception:
-                pass
             raise
 
     async def _close_session(self, session: _Session) -> None:
         """Close an open PJLink session."""
         session.writer.close()
-        try:
+        with contextlib.suppress(Exception):
             await session.writer.wait_closed()
-        except Exception:
-            pass
 
     async def _send_on_session(self, session: _Session, command: str) -> str:
         """Send one command over an already-open PJLink session."""
