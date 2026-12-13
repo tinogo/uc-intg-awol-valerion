@@ -74,13 +74,21 @@ def test_new_status_is_unreachable() -> None:
     assert status.signal_info is None
 
 
-def test_option_lists_are_not_shared_between_instances() -> None:
+def test_option_lists_read_from_the_projector_are_not_shared() -> None:
     first = PJLinkStatus()
-    first.gamma_list["Custom"] = "9"
     first.input_list["HDMI 1"] = "31"
+    first.ebl_list["Off"] = "0"
 
-    assert "Custom" not in PJLinkStatus().gamma_list
     assert PJLinkStatus().input_list == {}
+    assert PJLinkStatus().ebl_list == {}
+
+
+@pytest.mark.parametrize("label", list(LABELED_OPTIONS))
+def test_fixed_option_lists_are_read_only(label: str) -> None:
+    options = getattr(PJLinkStatus(), label + "_list")
+
+    with pytest.raises(TypeError):
+        options["Custom"] = "9"
 
 
 @pytest.mark.parametrize("label", list(LABELED_OPTIONS))

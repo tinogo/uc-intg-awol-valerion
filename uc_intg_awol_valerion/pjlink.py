@@ -13,6 +13,7 @@ import hashlib
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 from uc_intg_awol_valerion.const import (
     AwolValerionCommands,
@@ -48,6 +49,60 @@ EBL_LIST_VALERION: dict[str, str] = {
     "High": "3",
 }
 EBL_LIST_AETHERION: dict[str, str] = {"Off": "0", "On": "4"}
+
+ASPECT_RATIO_LIST: Mapping[str, str] = MappingProxyType(
+    {
+        "Auto": "0",
+        "4:3": "1",
+        "Zoom": "2",
+        "16:9": "3",
+        "21:9": "4",
+        "32:9": "5",
+        "Anamorphic: 16:9": "6",
+        "Anamorphic: 2.39:1": "7",
+        "Anamorphic: 1.85:1": "8",
+        "Anamorphic: 2.0:1": "9",
+    }
+)
+
+COLOR_TEMPERATURE_LIST: Mapping[str, str] = MappingProxyType(
+    {
+        "Warm 1": "0",
+        "Warm 2": "1",
+        "Standard": "2",
+        "Cool": "3",
+    }
+)
+
+DYNAMIC_TONE_MAPPING_LIST: Mapping[str, str] = MappingProxyType(
+    {
+        "Off": "0",
+        "Low": "1",
+        "High": "2",
+    }
+)
+
+GAMMA_LIST: Mapping[str, str] = MappingProxyType(
+    {
+        "2.0": "0",
+        "2.2": "1",
+        "2.4": "2",
+        "BT1886": "3",
+        "SMTP2084": "4",
+        "HLG": "5",
+    }
+)
+
+MOTION_ENHANCEMENT_LIST: Mapping[str, str] = MappingProxyType(
+    {
+        "Off": "0",
+        "Custom": "1",
+        "Film": "2",
+        "Clear": "3",
+        "Standard": "4",
+        "Smooth": "5",
+    }
+)
 
 _TIMEOUT = 4.0
 
@@ -101,67 +156,43 @@ class PJLinkStatus:
     volume: int = 0
     input_resolution: str | None = None
     aspect_ratio_id: str | None = None
-    aspect_ratio_list: dict[str, str] = field(
-        default_factory=lambda: {
-            "Auto": "0",
-            "4:3": "1",
-            "Zoom": "2",
-            "16:9": "3",
-            "21:9": "4",
-            "32:9": "5",
-            "Anamorphic: 16:9": "6",
-            "Anamorphic: 2.39:1": "7",
-            "Anamorphic: 1.85:1": "8",
-            "Anamorphic: 2.0:1": "9",
-        }
-    )
     color_temperature_id: str | None = None
-    color_temperature_list: dict[str, str] = field(
-        default_factory=lambda: {
-            "Warm 1": "0",
-            "Warm 2": "1",
-            "Standard": "2",
-            "Cool": "3",
-        }
-    )
     dynamic_tone_mapping_id: str | None = None
-    dynamic_tone_mapping_list: dict[str, str] = field(
-        default_factory=lambda: {
-            "Off": "0",
-            "Low": "1",
-            "High": "2",
-        }
-    )
     ebl_id: str | None = None
     ebl_list: dict[str, str] = field(default_factory=dict)
     fan_speed: str | None = None
     gamma_id: str | None = None
-    gamma_list: dict[str, str] = field(
-        default_factory=lambda: {
-            "2.0": "0",
-            "2.2": "1",
-            "2.4": "2",
-            "BT1886": "3",
-            "SMTP2084": "4",
-            "HLG": "5",
-        }
-    )
     laser_luminance: str | None = None
     motion_enhancement_id: str | None = None
-    motion_enhancement_list: dict[str, str] = field(
-        default_factory=lambda: {
-            "Off": "0",
-            "Custom": "1",
-            "Film": "2",
-            "Clear": "3",
-            "Standard": "4",
-            "Smooth": "5",
-        }
-    )
     picture_mode: str | None = None
     picture_mode_list: list[str] = field(default_factory=list)
     signal_info: SignalInfo | None = None
     temperature: str | None = None
+
+    @property
+    def aspect_ratio_list(self) -> Mapping[str, str]:
+        """Return the available aspect ratio options by name."""
+        return ASPECT_RATIO_LIST
+
+    @property
+    def color_temperature_list(self) -> Mapping[str, str]:
+        """Return the available color temperature options by name."""
+        return COLOR_TEMPERATURE_LIST
+
+    @property
+    def dynamic_tone_mapping_list(self) -> Mapping[str, str]:
+        """Return the available dynamic tone mapping options by name."""
+        return DYNAMIC_TONE_MAPPING_LIST
+
+    @property
+    def gamma_list(self) -> Mapping[str, str]:
+        """Return the available gamma options by name."""
+        return GAMMA_LIST
+
+    @property
+    def motion_enhancement_list(self) -> Mapping[str, str]:
+        """Return the available motion enhancement options by name."""
+        return MOTION_ENHANCEMENT_LIST
 
     @property
     def source_list(self) -> list[str]:
