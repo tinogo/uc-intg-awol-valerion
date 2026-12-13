@@ -19,7 +19,10 @@ from uc_intg_awol_valerion.const import (
     SimpleCommands,
 )
 from uc_intg_awol_valerion.device import AwolValerionDevice
-from uc_intg_awol_valerion.simple_commands import get_simple_command_map
+from uc_intg_awol_valerion.simple_commands import (
+    DeviceCommand,
+    get_simple_command_map,
+)
 
 _LOG = logging.getLogger(__name__)
 
@@ -53,9 +56,9 @@ class AwolValerionRemote(Remote, Entity):
         """
         self._device = device
 
-        self._command_map = {
-            **get_simple_command_map(self._device),
-        }
+        self._command_map: dict[str, DeviceCommand] = get_simple_command_map(
+            self._device
+        )
 
         entity_id = create_entity_id(EntityTypes.REMOTE, device.identifier)
 

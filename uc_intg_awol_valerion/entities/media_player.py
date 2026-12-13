@@ -5,7 +5,6 @@ Media Player Entity.
 """
 
 import logging
-from collections.abc import Callable
 from typing import Any
 
 from ucapi import EntityTypes, MediaPlayer, StatusCodes, media_player
@@ -19,7 +18,10 @@ from uc_intg_awol_valerion.const import (
     SimpleCommands,
 )
 from uc_intg_awol_valerion.device import AwolValerionDevice
-from uc_intg_awol_valerion.simple_commands import get_simple_command_map
+from uc_intg_awol_valerion.simple_commands import (
+    DeviceCommand,
+    get_simple_command_map,
+)
 
 _LOG = logging.getLogger(__name__)
 
@@ -49,7 +51,7 @@ class AwolValerionMediaPlayer(MediaPlayer, Entity):
         """
         self._device = device
 
-        self._command_map: dict[str, Callable] = {
+        self._command_map: dict[str, DeviceCommand] = {
             media_player.Commands.ON.value: device.power_on,
             media_player.Commands.OFF.value: device.power_off,
             media_player.Commands.TOGGLE.value: device.power_toggle,

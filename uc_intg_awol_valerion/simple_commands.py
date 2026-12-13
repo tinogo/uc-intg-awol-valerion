@@ -4,15 +4,18 @@ This module provides a map of simple commands to their corresponding methods in 
 :license: Mozilla Public License Version 2.0, see LICENSE for more details.
 """
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 
 from uc_intg_awol_valerion.const import (
     SimpleCommands,
 )
 from uc_intg_awol_valerion.device import AwolValerionDevice
 
+# A device command that returns whether it succeeded.
+type DeviceCommand = Callable[[], Awaitable[bool]]
 
-def get_simple_command_map(device: AwolValerionDevice) -> dict[str, Callable]:
+
+def get_simple_command_map(device: AwolValerionDevice) -> dict[str, DeviceCommand]:
     """Return a map of simple commands to their corresponding methods in the device."""
     return {
         SimpleCommands.VOLUME_UP.value: device.volume_up,
