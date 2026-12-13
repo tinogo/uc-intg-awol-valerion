@@ -17,6 +17,5 @@ jobs:
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           # Merges pushed with GITHUB_TOKEN don't trigger the push workflows on
-          # main (e.g. release-please); the release-please PAT, also stored as a
-          # Dependabot secret, does
-          GH_TOKEN: ${{ secrets.GOOGLE_RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          # main (e.g. release-please); a PAT stored as Dependabot secret does
+          GH_TOKEN: ${{ secrets.DEPENDABOT_AUTO_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
