@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.6.5](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.4...v1.6.5) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** drop open-pull-requests-limit from multi-ecosystem entries ([#97](https://github.com/tinogo/uc-intg-awol-valerion/issues/97)) ([99b1bf9](https://github.com/tinogo/uc-intg-awol-valerion/commit/99b1bf9b3b6fa8c63d90cd4749b51702b78a7725))
+* **deps:** use a valid Dependabot multi-ecosystem group name ([#96](https://github.com/tinogo/uc-intg-awol-valerion/issues/96)) ([c59aa51](https://github.com/tinogo/uc-intg-awol-valerion/commit/c59aa51f1acb13e1b4af2882d3d36c46b92b86fa))
+
+
+### Miscellaneous
+
+* **deps:** auto-merge Dependabot PRs and shorten the uv cooldown ([#99](https://github.com/tinogo/uc-intg-awol-valerion/issues/99)) ([ccd7a11](https://github.com/tinogo/uc-intg-awol-valerion/commit/ccd7a117ce5a718a9d9340c169c6f682f55e563b))
+* **deps:** bump ruff from 0.17.6 to 0.17.7 in the python-dependencies group ([#100](https://github.com/tinogo/uc-intg-awol-valerion/issues/100)) ([f8087bf](https://github.com/tinogo/uc-intg-awol-valerion/commit/f8087bfabf169ca0e45f547d12e85b57ad07fcca))
+* **deps:** keep uv pins in sync and under Dependabot cooldown ([#94](https://github.com/tinogo/uc-intg-awol-valerion/issues/94)) ([0ff08ca](https://github.com/tinogo/uc-intg-awol-valerion/commit/0ff08ca927a489321275cf1c866755116b769c7a))
+* **deps:** let Dependabot bump uv in pre-commit and Dockerfile ([#90](https://github.com/tinogo/uc-intg-awol-valerion/issues/90)) ([46e040a](https://github.com/tinogo/uc-intg-awol-valerion/commit/46e040a35bc4f9587f7d246c750ce795e20d7901))
+
 ## [1.6.4](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.3...v1.6.4) (2026-12-13)
 
 
