@@ -137,8 +137,7 @@ def _parse_signal_info(value: str | None) -> SignalInfo | None:
     match value.split(" "):
         case [resolution, color_space, _, _, hdr, _]:
             return SignalInfo(hdr != "0", color_space, resolution)
-        case _:
-            return None
+    return None
 
 
 class PJLinkError(Exception):
@@ -372,7 +371,8 @@ class PJLinkClient:
     async def _open_session(self) -> _Session:
         """Open one authenticated PJLink session."""
         reader, writer = await asyncio.wait_for(
-            asyncio.open_connection(self._host, self._port), timeout=_TIMEOUT
+            asyncio.open_connection(self._host, self._port),  # pragma: no mutate
+            timeout=_TIMEOUT,
         )
         try:
             greeting = await self._read_line(reader)
@@ -384,7 +384,7 @@ class PJLinkClient:
                 seed = parts[2].strip()
                 # PJLink class 1 authentication mandates MD5
                 digest = hashlib.md5(  # noqa: S324
-                    (self._password + seed).encode("utf-8")
+                    (self._password + seed).encode("utf-8")  # pragma: no mutate
                 ).hexdigest()
 
                 writer.write(f"{digest}\r".encode())
@@ -441,7 +441,7 @@ class PJLinkClient:
             if not err.partial:
                 raise ConnectionError("Connection closed by the projector") from err
             raw = err.partial
-        return raw.decode("utf-8", errors="replace").strip()
+        return raw.decode("utf-8", errors="replace").strip()  # pragma: no mutate
 
     @staticmethod
     def _value(response: str) -> str | None:

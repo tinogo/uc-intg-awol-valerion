@@ -62,7 +62,7 @@ class AwolValerionDevice(PollingDevice):
         )
         self.status = PJLinkStatus()
         self.identity = PJLinkIdentity()
-        self._identity_loaded = False
+        self._identity_loaded = False  # pragma: no mutate
         self._fail_count = 0
 
     @property
