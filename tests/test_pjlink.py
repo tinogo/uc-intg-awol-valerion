@@ -495,11 +495,11 @@ def test_poll_uses_defaults_for_error_replies() -> None:
     [
         ("%1AVMT=21", True),
         ("%1AVMT=11", False),
-        ("%1AVMT=31", False),
+        ("%1AVMT=31", True),
         ("%1AVMT=30", False),
     ],
 )
-def test_poll_only_treats_audio_mute_as_muted(reply: str, muted: bool) -> None:
+def test_poll_treats_audio_mute_as_muted(reply: str, muted: bool) -> None:
     projector = FakeProjector({**ON_RESPONSES, "%1AVMT ?": reply})
 
     assert run_with(projector, lambda client: client.poll()).muted is muted

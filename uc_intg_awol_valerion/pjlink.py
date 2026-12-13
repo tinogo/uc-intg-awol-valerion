@@ -28,8 +28,9 @@ PJLINK_POWER = {
     "2": AwolValerionStates.OFF,  # off
 }
 
-# PJLink AV-mute reply codes (``%1AVMT=<n>``): 30 off, 11/21/31 muted
-AVMUTE_MUTED = {"21"}
+# PJLink AV-mute reply codes (``%1AVMT=<n>``): 30 off, 11 video, 21 audio, 31 audio
+# and video muted. Only the audio mute counts as muted.
+AVMUTE_MUTED = {"21", "31"}
 
 INPUT_NAMES: dict[str, str] = {
     "30": "Home",
