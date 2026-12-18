@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.6](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.5...v1.6.6) (2026-12-18)
+
+
+### Miscellaneous
+
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#103](https://github.com/tinogo/uc-intg-awol-valerion/issues/103)) ([9af6610](https://github.com/tinogo/uc-intg-awol-valerion/commit/9af66106fde4e3556b0ac6bf475ba8a565d75d15))
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#104](https://github.com/tinogo/uc-intg-awol-valerion/issues/104)) ([cee29bb](https://github.com/tinogo/uc-intg-awol-valerion/commit/cee29bbc9b205069c476bdb11a99913b1c077a2a))
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#105](https://github.com/tinogo/uc-intg-awol-valerion/issues/105)) ([3ebad80](https://github.com/tinogo/uc-intg-awol-valerion/commit/3ebad80348dc8e39dc968618bc8e6070a0bf2441))
+* **deps:** bump ty from 1.3.0 to 1.4.0 in the python-dependencies group ([#101](https://github.com/tinogo/uc-intg-awol-valerion/issues/101)) ([c71d3b4](https://github.com/tinogo/uc-intg-awol-valerion/commit/c71d3b4812d8af8fe1036d060662da7861a070e3))
+
 ## [1.6.5](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.4...v1.6.5) (2026-12-13)
 
 
