@@ -25,6 +25,7 @@ from uc_intg_awol_valerion.device import AwolValerionDevice
 _LOG = logging.getLogger(__name__)
 
 _MAX_LASER_LUMINANCE = 10
+_MIN_EBL_LASER_LUMINANCE = 6
 
 _SELECT_STATE_MAPPING = {
     AwolValerionStates.ON: States.ON,
@@ -55,6 +56,17 @@ class SelectConfig:
     get_current_option: Callable[[AwolValerionDevice], str | None]
     get_options: Callable[[AwolValerionDevice], list[str]]
     map_option_to_device_value: Callable[[AwolValerionDevice, str], str]
+    is_available: Callable[[AwolValerionDevice], bool] = lambda _device: True
+
+
+def _is_ebl_available(device: AwolValerionDevice) -> bool:
+    """Return whether EBL can be used; Valerions require a high laser luminance."""
+    if device.identity.is_aetherion:
+        return True
+    luminance = device.status.laser_luminance
+    if luminance is None or not luminance.strip().isdigit():
+        return True
+    return int(luminance) >= _MIN_EBL_LASER_LUMINANCE
 
 
 SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
@@ -84,6 +96,7 @@ SELECT_CONFIGS: dict[SelectType, SelectConfig] = {
         map_option_to_device_value=lambda device, option: device.status.ebl_list[
             option
         ],
+        is_available=_is_ebl_available,
     ),
     SelectType.GAMMA: SelectConfig(
         label="Gamma",
@@ -179,8 +192,11 @@ class AwolValerionSelect(Select, Entity):
 
     def _get_select_attributes(self) -> dict[str, Any]:
         """Build UC API attributes from the active select config."""
+        state = _SELECT_STATE_MAPPING[self._device.state]
+        if state == States.ON and not self._select_config.is_available(self._device):
+            state = States.UNAVAILABLE
         return {
-            SelectAttr.STATE: _SELECT_STATE_MAPPING[self._device.state],
+            SelectAttr.STATE: state,
             SelectAttr.CURRENT_OPTION: self._select_config.get_current_option(
                 self._device
             ),
