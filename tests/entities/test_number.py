@@ -8,6 +8,7 @@ from ucapi import StatusCodes
 from ucapi.number import Attributes as NumberAttr
 from ucapi.number import Commands as NumberCommands
 from ucapi.number import DisplayMode, Options
+from ucapi.number import Features as NumberFeatures
 from ucapi.number import States as NumberStates
 
 from tests.helpers import DeviceUnderTest, is_subscribed
@@ -57,6 +58,7 @@ def test_number_is_set_up_from_the_type(projector: DeviceUnderTest) -> None:
 
     assert number.id == "number.valerion.laser_luminance"
     assert number.name == {"en": "Valerion Number: Laser Luminance"}
+    assert number.features == [NumberFeatures.VALUE]
     assert number.attributes == {}
     assert number.options == {
         Options.MIN: 0,
