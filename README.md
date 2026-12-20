@@ -28,6 +28,7 @@ The integration supports the following devices:
 ## Supported entity types
 
 - [Media player](#media-player-entity)
+- [Numbers](#number-entity)
 - [Remote](#remote-entity)
 - [Selects](#select-entity)
 - [Sensors](#sensor-entity)
@@ -47,6 +48,11 @@ The Media Player entity implements the following features:
 - `SELECT_SOURCE`: Provides a dropdown of available sources
 
 The entity doesn't provide any of the playback features, though, as the PJLink-API doesn't provide any of those commands.
+
+### Number entity
+
+This integration provides the following Number-Entities:
+- Changing the Laser luminance (0–10)
 
 ### Remote entity
 
@@ -126,6 +132,7 @@ The major changes found in each new release are listed in the [changelog](https:
 │   ├── device.py            # Device communication and state management
 │   ├── entities/            # Unfolded Circle entities
 │   │   ├── media_player.py  # Media player entity
+│   │   ├── number.py        # Number entity
 │   │   ├── remote.py        # Remote entity
 │   │   ├── select.py        # Select entity
 │   │   └── sensor.py        # Sensor entity

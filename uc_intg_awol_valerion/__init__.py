@@ -14,6 +14,7 @@ from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config
 from uc_intg_awol_valerion.config import AwolValerionConfig
 from uc_intg_awol_valerion.device import AwolValerionDevice
 from uc_intg_awol_valerion.entities.media_player import AwolValerionMediaPlayer
+from uc_intg_awol_valerion.entities.number import AwolValerionNumber, NumberType
 from uc_intg_awol_valerion.entities.remote import AwolValerionRemote
 from uc_intg_awol_valerion.entities.select import AwolValerionSelect, SelectType
 from uc_intg_awol_valerion.entities.sensor import AwolValerionSensor, SensorType
@@ -29,6 +30,9 @@ async def _run() -> None:
         entity_classes=[
             AwolValerionMediaPlayer,
             AwolValerionRemote,
+            lambda _device_config, dev: [
+                AwolValerionNumber(dev, number_type) for number_type in NumberType
+            ],
             lambda _device_config, dev: [
                 AwolValerionSelect(dev, select_type) for select_type in SelectType
             ],
