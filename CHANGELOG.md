@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.8.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.7.1...v1.8.0) (2026-12-20)
+
+
+### Features
+
+* make the EBL-select unavailable below laser luminance 6 on Valerion projectors ([#112](https://github.com/tinogo/uc-intg-awol-valerion/issues/112)) ([d834070](https://github.com/tinogo/uc-intg-awol-valerion/commit/d8340700313ad0fea1a746af2e0940484343428f))
+
+
+### Miscellaneous
+
+* strengthen architecture tests with layered allowlists ([#110](https://github.com/tinogo/uc-intg-awol-valerion/issues/110)) ([fb03848](https://github.com/tinogo/uc-intg-awol-valerion/commit/fb0384870de220070cbce7288bb195499a8084d9))
+
 ## [1.7.1](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.7.0...v1.7.1) (2026-12-20)
 
 
