@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.6...v1.7.0) (2026-12-20)
+
+
+### Features
+
+* add number entity for the laser luminance ([#106](https://github.com/tinogo/uc-intg-awol-valerion/issues/106)) ([c4f81b3](https://github.com/tinogo/uc-intg-awol-valerion/commit/c4f81b39078f3f7a7516ce541fa5b380dde1ee1c))
+
 ## [1.6.6](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.5...v1.6.6) (2026-12-18)
 
 
