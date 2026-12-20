@@ -4,7 +4,8 @@ import asyncio
 import hashlib
 import logging
 import socket
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Coroutine
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -72,6 +73,47 @@ ON_POLL_COMMANDS = [
 ]
 
 
+# Fails a test that hangs, e.g. because the client lost its timeout or left a
+# connection open that the fake projector waits for. Far above _TIMEOUT below.
+_HANG_GUARD = 2.0
+
+
+def run[T](coroutine: Coroutine[Any, Any, T]) -> T:
+    """Run the coroutine, failing if it hangs or leaves a connection open."""
+    writers: list[asyncio.StreamWriter] = []
+    open_connection = asyncio.open_connection
+
+    async def tracked_open_connection(
+        *args: Any, **kwargs: Any
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        reader, writer = await open_connection(*args, **kwargs)
+        writers.append(writer)
+        return reader, writer
+
+    async def guarded() -> T:
+        guard = asyncio.timeout(_HANG_GUARD)
+        try:
+            async with guard:
+                return await coroutine
+        except TimeoutError:
+            if guard.expired():
+                pytest.fail("The PJLink client hung", pytrace=False)
+            raise
+        finally:
+            # Close leaked connections while the loop runs; otherwise they only
+            # raise a ResourceWarning when garbage-collected after the test.
+            leaked = [writer for writer in writers if not writer.is_closing()]
+            for writer in leaked:
+                writer.close()
+            await asyncio.sleep(0)
+            if leaked:
+                pytest.fail("The PJLink client left a connection open", pytrace=False)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(asyncio, "open_connection", tracked_open_connection)
+        return asyncio.run(guarded())
+
+
 def run_with[T](
     projector: FakeProjector,
     scenario: Callable[[PJLinkClient], Awaitable[T]],
@@ -84,7 +126,7 @@ def run_with[T](
             client = PJLinkClient("127.0.0.1", projector.port, password)
             return await scenario(client)
 
-    return asyncio.run(main())
+    return run(main())
 
 
 def unused_port() -> int:
@@ -213,7 +255,7 @@ def test_lines_are_read_up_to_the_carriage_return(
             reader.feed_eof()
         return await PJLinkClient._read_line(reader)
 
-    assert asyncio.run(read()) == line
+    assert run(read()) == line
 
 
 def test_reading_a_closed_connection_raises() -> None:
@@ -223,7 +265,7 @@ def test_reading_a_closed_connection_raises() -> None:
         return await PJLinkClient._read_line(reader)
 
     with pytest.raises(ConnectionError, match=r"^Connection closed by the projector$"):
-        asyncio.run(read())
+        run(read())
 
 
 def test_closing_a_session_suppresses_errors() -> None:
@@ -231,7 +273,7 @@ def test_closing_a_session_suppresses_errors() -> None:
     writer.wait_closed = AsyncMock(side_effect=ConnectionResetError("reset"))
     session = PJLinkClient._Session(reader=MagicMock(), writer=writer)
 
-    asyncio.run(PJLinkClient("127.0.0.1", 4352, "")._close_session(session))
+    run(PJLinkClient("127.0.0.1", 4352, "")._close_session(session))
 
     writer.close.assert_called_once_with()
 
@@ -308,7 +350,7 @@ def test_missing_password_is_hashed_as_empty_password(password: str | None) -> N
                 client = PJLinkClient("127.0.0.1", projector.port, password)
             await client.get_power()
 
-    asyncio.run(main())
+    run(main())
 
     assert projector.digests == [hashlib.md5(b"498e4a67").hexdigest()]  # noqa: S324
 
@@ -352,7 +394,7 @@ def test_unreachable_projector_raises_os_error() -> None:
         await PJLinkClient("127.0.0.1", unused_port()).get_power()
 
     with pytest.raises(ConnectionRefusedError):
-        asyncio.run(main())
+        run(main())
 
 
 def test_silent_projector_times_out() -> None:
@@ -369,7 +411,7 @@ def test_silent_projector_times_out() -> None:
             await PJLinkClient("127.0.0.1", port).get_power()
 
     with pytest.raises(TimeoutError):
-        asyncio.run(main())
+        run(main())
 
 
 @pytest.mark.parametrize(
@@ -392,7 +434,22 @@ def test_connecting_times_out(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pjlink.asyncio, "open_connection", hang)
 
     with pytest.raises(TimeoutError):
-        asyncio.run(PJLinkClient("127.0.0.1", 4352).get_power())
+        run(PJLinkClient("127.0.0.1", 4352).get_power())
+
+
+def test_cancelled_handshake_closes_the_connection() -> None:
+    projector = FakeProjector(greeting=None)
+
+    async def cancel_while_waiting_for_the_greeting(client: PJLinkClient) -> None:
+        task = asyncio.create_task(client.get_power())
+        # Long enough to connect, far shorter than the patched greeting timeout.
+        await asyncio.sleep(0.1)
+        assert projector.connections == 1
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+    run_with(projector, cancel_while_waiting_for_the_greeting)
 
 
 @pytest.mark.parametrize(
@@ -430,7 +487,7 @@ def test_failed_session_is_closed_even_if_closing_fails(
     monkeypatch.setattr(pjlink.asyncio, "open_connection", open_connection)
 
     with pytest.raises(PJLinkAuthError):
-        asyncio.run(PJLinkClient("127.0.0.1", 4352).get_power())
+        run(PJLinkClient("127.0.0.1", 4352).get_power())
 
     writer.close.assert_called_once_with()
 
@@ -463,7 +520,7 @@ def test_poll_of_an_unreachable_projector_returns_an_unreachable_status() -> Non
     async def main() -> PJLinkStatus:
         return await PJLinkClient("127.0.0.1", unused_port()).poll()
 
-    status = asyncio.run(main())
+    status = run(main())
 
     assert status.reachable is False
     assert status.power is AwolValerionStates.UNAVAILABLE
