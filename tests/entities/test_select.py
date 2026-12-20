@@ -12,7 +12,12 @@ from ucapi.select import States as SelectStates
 from tests.helpers import DeviceUnderTest, is_subscribed
 from uc_intg_awol_valerion.const import AwolValerionStates
 from uc_intg_awol_valerion.entities.select import AwolValerionSelect, SelectType
-from uc_intg_awol_valerion.pjlink import EBL_LIST_VALERION, PJLinkStatus, SignalInfo
+from uc_intg_awol_valerion.pjlink import (
+    EBL_LIST_VALERION,
+    PJLinkIdentity,
+    PJLinkStatus,
+    SignalInfo,
+)
 
 STATE_MAPPING = {
     AwolValerionStates.ON: SelectStates.ON,
@@ -168,6 +173,49 @@ def test_options_depend_on_the_signal(
     hdr_status.signal_info = SignalInfo(hdr=hdr)
 
     assert get_attributes(projector, select_type)[SelectAttr.OPTIONS] == options
+
+
+@pytest.mark.parametrize(
+    ("laser_luminance", "state"),
+    [
+        ("0", SelectStates.UNAVAILABLE),
+        ("5", SelectStates.UNAVAILABLE),
+        ("6", SelectStates.ON),
+        ("10", SelectStates.ON),
+        (None, SelectStates.ON),
+        ("ERR", SelectStates.ON),
+    ],
+)
+def test_ebl_requires_a_laser_luminance_of_at_least_six(
+    projector: DeviceUnderTest,
+    hdr_status: PJLinkStatus,
+    laser_luminance: str | None,
+    state: SelectStates,
+) -> None:
+    hdr_status.laser_luminance = laser_luminance
+
+    assert get_attributes(projector, SelectType.EBL)[SelectAttr.STATE] == state
+
+
+def test_aetherion_ebl_ignores_the_laser_luminance(
+    projector: DeviceUnderTest, hdr_status: PJLinkStatus
+) -> None:
+    projector.device.identity = PJLinkIdentity(product="AWOL Aetherion Max")
+    hdr_status.laser_luminance = "0"
+
+    assert (
+        get_attributes(projector, SelectType.EBL)[SelectAttr.STATE] == SelectStates.ON
+    )
+
+
+def test_low_laser_luminance_keeps_other_selects_available(
+    projector: DeviceUnderTest, hdr_status: PJLinkStatus
+) -> None:
+    hdr_status.laser_luminance = "0"
+
+    assert (
+        get_attributes(projector, SelectType.GAMMA)[SelectAttr.STATE] == SelectStates.ON
+    )
 
 
 def test_sync_state_of_an_unreachable_projector(projector: DeviceUnderTest) -> None:
