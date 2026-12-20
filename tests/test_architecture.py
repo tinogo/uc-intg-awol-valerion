@@ -4,22 +4,54 @@ import re
 from pathlib import Path
 
 import pytest
-from archunitpython import assert_passes, metrics, project_files
+from archunitpython import assert_passes, metrics, project_files, project_layers
 from archunitpython.files.fluentapi.files import FilesShouldCondition
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "uc_intg_awol_valerion"
 
-FOUNDATION = ("const", "config")
-TRANSPORT = ("pjlink",)
-DEVICE = ("device",)
 ENTITIES = tuple(
     f"entities/{name}"
     for name in ("__init__", "media_player", "number", "remote", "select", "sensor")
 )
-SETUP = ("setup",)
-COMPOSITION = ("__init__", "__main__", "simple_commands")
-ALL_MODULES = FOUNDATION + TRANSPORT + DEVICE + ENTITIES + SETUP + COMPOSITION
+LAYERS: dict[str, tuple[str, ...]] = {
+    "const": ("const",),
+    "config": ("config",),
+    "pjlink": ("pjlink",),
+    "device": ("device",),
+    "simple_commands": ("simple_commands",),
+    "entities": ENTITIES,
+    "setup": ("setup",),
+    "composition_root": ("__init__",),
+    "entry_point": ("__main__",),
+}
+# Allowlist of the layers each layer may import; anything not listed is a violation.
+ALLOWED_DEPENDENCIES: dict[str, tuple[str, ...]] = {
+    "const": (),
+    "config": (),
+    "pjlink": ("const",),
+    "device": ("const", "config", "pjlink"),
+    "simple_commands": ("const", "device"),
+    "entities": ("const", "config", "device", "simple_commands"),
+    "setup": ("const", "config", "pjlink"),
+    "composition_root": (
+        "const",
+        "config",
+        "pjlink",
+        "device",
+        "simple_commands",
+        "entities",
+        "setup",
+    ),
+    "entry_point": ("composition_root",),
+}
+ALL_MODULES = tuple(module for modules_ in LAYERS.values() for module in modules_)
+CORE = (
+    *LAYERS["const"],
+    *LAYERS["config"],
+    *LAYERS["pjlink"],
+    *LAYERS["simple_commands"],
+)
 
 
 def modules(*names: str) -> re.Pattern[str]:
@@ -39,14 +71,37 @@ def package_files(*names: str) -> FilesShouldCondition:
 
 
 def test_every_module_is_assigned_to_a_layer() -> None:
-    # Negative dependency rules pass silently for unmatched files, so make sure
-    # every module is covered and every layer name refers to an existing file.
+    # Layer rules skip files outside every layer, so make sure every module is
+    # covered and every layer entry refers to an existing file.
     package_root = PROJECT_ROOT / PACKAGE
     on_disk = {
         path.relative_to(package_root).with_suffix("").as_posix()
         for path in package_root.rglob("*.py")
     }
-    assert on_disk == set(ALL_MODULES)
+    assert sorted(ALL_MODULES) == sorted(on_disk)
+
+
+def test_every_layer_has_dependency_rules() -> None:
+    assert ALLOWED_DEPENDENCIES.keys() == LAYERS.keys()
+
+
+@pytest.mark.parametrize("layer", LAYERS)
+def test_layer_pattern_matches_analysed_files(layer: str) -> None:
+    # The layered rule silently ignores a layer whose pattern matches nothing,
+    # whereas a file rule reports an empty selection as a violation.
+    pattern = modules(*LAYERS[layer])
+    assert_passes(package_files(*LAYERS[layer]).should().be_in_path(pattern))
+
+
+def test_layers_only_depend_on_allowed_layers() -> None:
+    architecture = project_layers(str(PROJECT_ROOT))
+    for name, names in LAYERS.items():
+        architecture = architecture.layer(name).defined_by(modules(*names))
+    for name, allowed in ALLOWED_DEPENDENCIES.items():
+        architecture = architecture.where_layer(name).may_only_depend_on_layers(
+            *allowed
+        )
+    assert_passes(architecture)
 
 
 def test_package_has_no_cycles() -> None:
@@ -58,79 +113,22 @@ def test_package_has_no_cycles() -> None:
     )
 
 
-def test_foundation_does_not_depend_on_the_package() -> None:
-    assert_passes(
-        package_files(*FOUNDATION)
-        .should_not()
-        .depend_on_files()
-        .in_path(modules(*ALL_MODULES))
-        .because("constants and configuration are the base layer")
-    )
-
-
-def test_transport_only_depends_on_constants() -> None:
-    assert_passes(
-        package_files(*TRANSPORT)
-        .should_not()
-        .depend_on_files()
-        .in_path(modules(*(name for name in ALL_MODULES if name != "const")))
-        .because("the PJLink client must stay independent so setup can reuse it")
-    )
-
-
-def test_device_does_not_depend_on_upper_layers() -> None:
-    assert_passes(
-        package_files(*DEVICE)
-        .should_not()
-        .depend_on_files()
-        .in_path(modules(*ENTITIES, *SETUP, *COMPOSITION))
-        .because("entities subscribe to the device, never the other way round")
-    )
-
-
 @pytest.mark.parametrize("entity", ENTITIES)
 def test_entities_are_isolated(entity: str) -> None:
+    # The layered rule ignores dependencies within a layer, so check them here.
     others = tuple(name for name in ENTITIES if name != entity)
     assert_passes(
         package_files(entity)
         .should_not()
         .depend_on_files()
-        .in_path(modules(*others, *TRANSPORT, *SETUP, "__init__", "__main__"))
+        .in_path(modules(*others))
         .because("entities talk to the projector only through AwolValerionDevice")
-    )
-
-
-def test_simple_commands_do_not_depend_on_entities() -> None:
-    assert_passes(
-        package_files("simple_commands")
-        .should_not()
-        .depend_on_files()
-        .in_path(modules(*ENTITIES, *TRANSPORT, *SETUP, "__init__", "__main__"))
-    )
-
-
-def test_setup_does_not_depend_on_runtime() -> None:
-    assert_passes(
-        package_files(*SETUP)
-        .should_not()
-        .depend_on_files()
-        .in_path(modules(*DEVICE, *ENTITIES, "simple_commands", "__init__", "__main__"))
-        .because("setup only validates the connection and creates the config")
-    )
-
-
-def test_only_entry_point_depends_on_composition_root() -> None:
-    assert_passes(
-        package_files(*(name for name in ALL_MODULES if name != "__main__"))
-        .should_not()
-        .depend_on_files()
-        .in_path(modules("__init__", "__main__"))
     )
 
 
 def test_core_does_not_depend_on_ucapi() -> None:
     assert_passes(
-        package_files(*FOUNDATION, *TRANSPORT, *DEVICE, "simple_commands")
+        package_files(*CORE, *LAYERS["device"])
         .should_not()
         .depend_on_external_modules()
         .matching(external("ucapi"))
@@ -140,7 +138,7 @@ def test_core_does_not_depend_on_ucapi() -> None:
 
 def test_foundation_and_transport_do_not_depend_on_framework() -> None:
     assert_passes(
-        package_files(*FOUNDATION, *TRANSPORT, "simple_commands")
+        package_files(*CORE)
         .should_not()
         .depend_on_external_modules()
         .matching(external("ucapi", "ucapi_framework"))
