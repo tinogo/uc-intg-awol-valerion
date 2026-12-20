@@ -15,7 +15,7 @@ TRANSPORT = ("pjlink",)
 DEVICE = ("device",)
 ENTITIES = tuple(
     f"entities/{name}"
-    for name in ("__init__", "media_player", "remote", "select", "sensor")
+    for name in ("__init__", "media_player", "number", "remote", "select", "sensor")
 )
 SETUP = ("setup",)
 COMPOSITION = ("__init__", "__main__", "simple_commands")
