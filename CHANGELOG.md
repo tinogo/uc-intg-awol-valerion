@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.7.0...v1.7.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* close the PJLink connection when the handshake is cancelled ([#108](https://github.com/tinogo/uc-intg-awol-valerion/issues/108)) ([2af6f84](https://github.com/tinogo/uc-intg-awol-valerion/commit/2af6f844cf4f1e152f0ca705045c461b178f6151))
+
 ## [1.7.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.6.6...v1.7.0) (2026-12-20)
 
 
