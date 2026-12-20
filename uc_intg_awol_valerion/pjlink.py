@@ -396,7 +396,7 @@ class PJLinkClient:
                 raise PJLinkAuthError("Authentication required")
 
             return PJLinkClient._Session(reader=reader, writer=writer)
-        except Exception:
+        except BaseException:  # also close the connection if the caller cancels
             writer.close()
             with contextlib.suppress(Exception):
                 await writer.wait_closed()
