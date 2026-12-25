@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.8.1](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.8.0...v1.8.1) (2026-12-25)
+
+
+### Miscellaneous
+
+* **deps:** Bump archunitpython from 1.8.1 to 1.9.0 in the python-dependencies group ([#117](https://github.com/tinogo/uc-intg-awol-valerion/issues/117)) ([f1fd82a](https://github.com/tinogo/uc-intg-awol-valerion/commit/f1fd82aa427b19650f24da43d104674a3afa5c27))
+* **deps:** Bump the "uv-version" group with 2 updates across multiple ecosystems ([#115](https://github.com/tinogo/uc-intg-awol-valerion/issues/115)) ([e9ddcd1](https://github.com/tinogo/uc-intg-awol-valerion/commit/e9ddcd1f92fc52eae73c747077083be11c3e50cf))
+* **deps:** Bump the python-dependencies group with 2 updates ([#113](https://github.com/tinogo/uc-intg-awol-valerion/issues/113)) ([3285e0e](https://github.com/tinogo/uc-intg-awol-valerion/commit/3285e0ed897053592a338c8f946254490b1a4754))
+* **deps:** Bump ucapi-framework from 1.12.5 to 1.13.0 in the python-dependencies group ([#116](https://github.com/tinogo/uc-intg-awol-valerion/issues/116)) ([6cd8887](https://github.com/tinogo/uc-intg-awol-valerion/commit/6cd8887b6489b2f24da9fe7154fe6da68f86f3c5))
+* **deps:** update the lower bounds with dependabot updates ([7bc58a1](https://github.com/tinogo/uc-intg-awol-valerion/commit/7bc58a180f85a07fd57032701db79a6a54820bab))
+
 ## [1.8.0](https://github.com/tinogo/uc-intg-awol-valerion/compare/v1.7.1...v1.8.0) (2026-12-20)
 
 
